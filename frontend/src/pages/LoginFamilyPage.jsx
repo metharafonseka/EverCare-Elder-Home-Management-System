@@ -19,7 +19,7 @@ const LoginFamilyPage = () => {
       }
 
       localStorage.setItem("token", response.data.token);
-      navigate('/familyDashboard'); // Redirect family to their dashboard
+      navigate('/medicalRecordViewFamily'); // Redirect family to their dashboard
     } catch (error) {
       console.error('Login failed', error);
     }

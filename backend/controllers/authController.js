@@ -28,7 +28,7 @@ exports.login = async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user._id, userType: user.userType },
+      { id: user._id, userType: user.userType, email: user.email },
       process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
