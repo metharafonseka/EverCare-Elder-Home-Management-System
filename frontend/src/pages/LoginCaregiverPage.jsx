@@ -19,7 +19,7 @@ const LoginCaregiverPage = () => {
       }
 
       localStorage.setItem("token", response.data.token);
-      navigate('/caregiverDashboard'); // Redirect caregiver to their dashboard
+      navigate('/medicalRecordViewCaregiver'); // Redirect caregiver to their dashboard
     } catch (error) {
       console.error('Login failed', error);
     }
