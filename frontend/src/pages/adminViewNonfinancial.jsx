@@ -1,126 +1,144 @@
 import { useState, useEffect } from 'react';
 import { FaEdit, FaTrash } from 'react-icons/fa';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
-function App() {
+function AdminViewNonFinancial() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [contributions, setContributions] = useState([]); // State to hold fetched contributions
-  const [loading, setLoading] = useState(true); // State for loading status
-  const [error, setError] = useState(null); // State for error handling
+  const [contributions, setContributions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState('');
+  const navigate = useNavigate();
 
-  // Fetch contributions when the component mounts
   useEffect(() => {
     const fetchContributions = async () => {
       try {
         const response = await axios.get('http://localhost:5000/api/non-financial/contributions');
-        setContributions(response.data); // Update state with fetched data
-        setLoading(false);
+        console.log('Fetched Contributions:', response.data); 
+        setContributions(response.data);
       } catch (err) {
-        setError('Failed to fetch contributions. Please try again later.');
-        console.error('Error fetching contributions:', err); // Log error for debugging
+        setError('Failed to fetch contributions.');
+        console.error('Error fetching contributions:', err);
+      } finally {
         setLoading(false);
       }
     };
-
     fetchContributions();
-  }, []); // Empty dependency array means this runs once on mount
+  }, []);
 
-  // Handle delete contribution
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this contribution?')) {
       try {
         await axios.delete(`http://localhost:5000/api/non-financial/contributions/${id}`);
-        // Update the contributions state by filtering out the deleted item
-        setContributions(contributions.filter((contribution) => contribution._id !== id));
-        console.log('Contribution deleted successfully');
+        setContributions(contributions.filter((c) => c._id !== id));
+        setSuccessMessage('Record successfully deleted!');
+        setTimeout(() => setSuccessMessage(''), 3000);
       } catch (err) {
-        setError('Failed to delete contribution. Please try again later.');
+        setError('Failed to delete contribution.');
         console.error('Error deleting contribution:', err);
       }
     }
   };
 
-  // Filter contributions based on search term
-  const filteredContributions = contributions.filter((contribution) =>
-    (contribution.fullName?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
-    (contribution._id?.toLowerCase() || '').includes(searchTerm.toLowerCase())
+  const handleEdit = (id) => navigate(`/nonFinUpdate/${id}`);
+
+  const filteredContributions = contributions.filter((c) =>
+    c.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    c.contributionId.toString().includes(searchTerm)
   );
 
-  // Handle loading and error states
-  if (loading) {
-    return <div className="text-center p-8">Loading...</div>;
-  }
+ 
+  const formatTypeOfContribution = (type) => {
+    if (!type) return '-';
+    if (typeof type === 'string') {
+    
+      try {
+        const parsed = JSON.parse(type);
+        if (Array.isArray(parsed)) {
+          return parsed.map(item => `${item.type || 'Unknown'}: ${item.quantity || 'N/A'}`).join(', ');
+        }
+        return type; // If not an array, return the string as is
+      } catch {
+        return type; // If parsing fails, treat as plain string
+      }
+    }
+    if (Array.isArray(type)) {
+      return type.map(item => `${item.type || 'Unknown'}: ${item.quantity || 'N/A'}`).join(', ');
+    }
+    return String(type); 
+  };
 
-  if (error) {
-    return <div className="text-center p-8 text-red-500">{error}</div>;
-  }
+  
+  const formatQuantity = (quantity, typeOfContribution) => {
+    if (quantity !== undefined && quantity !== null) return quantity;
+    // If quantity is missing, try to extract from typeOfContribution array
+    if (Array.isArray(typeOfContribution)) {
+      const total = typeOfContribution.reduce((sum, item) => sum + (parseInt(item.quantity) || 0), 0);
+      return total > 0 ? total : '-';
+    }
+    return '-';
+  };
+
+  if (loading) return <div className="text-center p-8 text-gray-600 text-lg">Loading...</div>;
+  if (error) return <div className="text-center p-8 text-red-500 text-lg">{error}</div>;
 
   return (
     <div className="container mx-auto p-8 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-lg shadow-lg p-8">
-        {/* Title */}
-        <h2 className="text-3xl font-semibold text-gray-800 mb-8 text-center">
+      <div className="bg-white rounded-lg shadow-md p-8 border border-gray-200">
+        <h2 className="text-3xl font-semibold text-gray-900 mb-8 text-center">
           Non-Financial Contributions
         </h2>
-
-        {/* Search and Generate Report Row */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
           <input
             type="text"
-            placeholder="Search by Name or ID..."
-            className="w-full md:w-1/2 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+            placeholder="Search by Name or Contribution ID..."
+            className="w-full md:w-1/2 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <button className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors duration-200">
+          <button className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm font-medium">
             Generate Report
           </button>
         </div>
-
-        {/* Table */}
+        {successMessage && (
+          <div className="bg-green-200 text-green-700 p-3 rounded-lg text-center mb-4">
+            {successMessage}
+          </div>
+        )}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse border border-gray-300">
             <thead>
-              <tr className="bg-gray-200 text-gray-700 text-xs uppercase tracking-wider">
-                <th className="p-3 border-b whitespace-nowrap">Contribution ID</th>
-                <th className="p-3 border-b whitespace-nowrap">Name</th>
-                <th className="p-3 border-b whitespace-nowrap">Contact No</th>
-                <th className="p-3 border-b whitespace-nowrap">Email</th>
-                <th className="p-3 border-b whitespace-nowrap">Country</th>
-                <th className="p-3 border-b whitespace-nowrap">Address</th>
-                <th className="p-3 border-b whitespace-nowrap">Special Note</th>
-                <th className="p-3 border-b whitespace-nowrap">Type</th>
-                <th className="p-3 border-b whitespace-nowrap">Quantity</th>
-                <th className="p-3 border-b whitespace-nowrap">Actions</th>
+              <tr className="bg-gray-200 text-gray-700 text-xs uppercase tracking-wider border-b border-gray-300">
+                {['Contribution ID', 'Name', 'Contact No', 'Email', 'Country', 'Address', 'Special Note', 'Contribution', 'Total Quantity', 'Actions'].map((header, idx) => (
+                  <th key={idx} className="p-4 border-r border-gray-300 font-semibold">{header}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {filteredContributions.length > 0 ? (
-                filteredContributions.map((contribution) => (
-                  <tr key={contribution._id} className="hover:bg-gray-50 border-b transition-colors">
-                    <td className="p-3">{contribution._id}</td>
-                    <td className="p-3">{contribution.fullName}</td>
-                    <td className="p-3">{contribution.contactNo}</td>
-                    <td className="p-3">{contribution.email}</td>
-                    <td className="p-3">{contribution.country || 'N/A'}</td>
-                    <td className="p-3">{contribution.address || 'N/A'}</td>
-                    <td className="p-3">{contribution.specialNote || 'N/A'}</td>
-                    <td className="p-3">{contribution.typeOfContribution}</td>
-                    <td className="p-3">{contribution.quantity}</td>
-                    <td className="p-3 flex space-x-3">
-                      <FaEdit className="text-blue-600 hover:text-blue-800 cursor-pointer" />
-                      <FaTrash
-                        className="text-red-500 hover:text-red-700 cursor-pointer"
-                        onClick={() => handleDelete(contribution._id)} // Add delete handler
-                      />
+                filteredContributions.map((c) => (
+                  <tr key={c._id} className="hover:bg-gray-50 border-b border-gray-300 transition-colors text-sm text-gray-800">
+                    <td className="p-4 border-r border-gray-300">{c.contributionId}</td>
+                    <td className="p-4 border-r border-gray-300">{c.fullName}</td>
+                    <td className="p-4 border-r border-gray-300">{c.contactNo}</td>
+                    <td className="p-4 border-r border-gray-300">{c.email}</td>
+                    <td className="p-4 border-r border-gray-300">{c.country || '-'}</td>
+                    <td className="p-4 border-r border-gray-300">{c.address || '-'}</td>
+                    <td className="p-4 border-r border-gray-300">{c.specialNote || '-'}</td>
+                    <td className="p-4 border-r border-gray-300">{formatTypeOfContribution(c.typeOfContribution)}</td>
+                    <td className="p-4 border-r border-gray-300">{formatQuantity(c.quantity, c.typeOfContribution)}</td>
+                    <td className="p-4 flex space-x-3 items-center justify-center">
+                      <FaEdit className="text-blue-600 hover:text-blue-800 cursor-pointer text-lg" onClick={() => handleEdit(c._id)} />
+                      <FaTrash className="text-red-500 hover:text-red-700 cursor-pointer text-lg" onClick={() => handleDelete(c._id)} />
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan="10" className="p-3 text-center text-gray-500">
-                  No contributions found.
-                </td>
+                  <td colSpan="10" className="p-4 text-center text-gray-500 text-sm border-t border-gray-300">
+                    No contributions found.
+                  </td>
                 </tr>
               )}
             </tbody>
@@ -131,4 +149,4 @@ function App() {
   );
 }
 
-export default App;
+export default AdminViewNonFinancial;
