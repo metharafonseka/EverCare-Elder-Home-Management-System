@@ -14,11 +14,19 @@ const medicalRecordRoutes = require('./routes/medicalRecordRoutes');
 const medicationRoutes = require('./routes/medicationRoutes');
 const { scheduleReset } = require('./resetAdministration');
 
-connectDB();
+
+// Connect to MongoDB with error handling
+connectDB()
+  .then(() => console.log('MongoDB connected'))
+  .catch((err) => {
+    console.error('MongoDB connection error:', err);
+    process.exit(1); // Exit the process if MongoDB fails to connect
+  });
 
 const app = express();
 
 // Middleware
+
 app.use(bodyParser.json());
 app.use(cors());
 app.use(express.json());
@@ -34,6 +42,7 @@ app.use('/api/non-financial', nonFinancialContributionRoutes);
 app.use('/api', medicalRecordRoutes);
 app.use('/api', medicationRoutes);
 app.use('/api/auth', authRoutes);
+
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

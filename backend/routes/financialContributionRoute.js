@@ -5,6 +5,6 @@ const financialContributionController = require('../controllers/financialContrib
 // Routes
 router.post('/contributions', financialContributionController.createContribution);
 router.get('/contributions', financialContributionController.getContributions);
-router.get('/total-amount', financialContributionController.getTotalAmount); // Add this line to define the route
+router.get('/total-amount', financialContributionController.getTotalAmount); 
 
 module.exports = router;

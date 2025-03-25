@@ -7,7 +7,6 @@ import Financial from "../src/pages/financial";
 import NonFinancial from "../src/pages/nonFinancial";  
 import AdminNonFinancial from "../src/pages/adminViewNonfinancial";
 import TotalFinancial from "../src/pages/totalFinancialContribution.jsx";
-
 import MedicalRecordAdd from "./Pages/MedicalRecordAdd";
 import MedicalRecordEdit from "./pages/MedicalRecordEdit";
 import MedicationAdd from "./pages/MedicationAdd"
@@ -19,8 +18,8 @@ import MedicalRecordViewFamily from './pages/MedicalRecordViewFamily';
 import MedicationViewFamily from './pages/MedicationViewFamily';
 import MedicalRecordViewCaregiver from './pages/MedicalRecordViewCaregiver';
 import MedicationViewCaregiver from './pages/MedicationViewCaregiver';
-
-
+import NonFinancialUpdation from "../src/pages/nonFinancialUpdatation.jsx";
+import MainContribution from "../src/pages/contributeMainPage.jsx";  
 
 
 function App() {
@@ -31,11 +30,13 @@ function App() {
         <Route path="/caregiverLogin" element={<LoginCaregiverPage />} />
         <Route path="/ownerLogin" element={<LoginOwnerPage />} />
 
-
         <Route path="/fin" element={<Financial/>} />
-     <Route path="/nonfin" element={<NonFinancial/>} />
-     <Route path="/adminNonfin" element={<AdminNonFinancial/>} />
-     <Route path="/totalFin" element={<TotalFinancial/>} />
+        <Route path="/nonfin" element={<NonFinancial/>} />
+        <Route path="/adminNonfin" element={<AdminNonFinancial/>} />
+        <Route path="/totalFin" element={<TotalFinancial/>} />
+        <Route path="/nonFinUpdate" element={<NonFinancialUpdation/>} />
+        <Route path="/nonFinUpdate/:id" element={<NonFinancialUpdation/>} /> {/* Added dynamic route */}
+        <Route path="/mainContributionPage" element={<MainContribution/>} />
 
      <Route path="/medicalRecordAdd" element={<MedicalRecordAdd/>}/>
         <Route path="/medicationAdd" element={<MedicationAdd/>}/>
@@ -57,4 +58,3 @@ function App() {
 }
 
 export default App;
-

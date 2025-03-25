@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'; // Added useEffect
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 
 function App() {
@@ -9,18 +9,67 @@ function App() {
     country: '',
     address: '',
     specialNote: '',
-    typeOfContribution: '',
-    quantity: '',
+    typeOfContribution: [], // Array of { type, quantity }
   });
 
   const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState({ contactNo: '' });
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value, type, checked } = e.target;
+    if (name === 'contactNo') {
+      const numericValue = value.replace(/\D/g, '');
+      const limitedValue = numericValue.slice(0, 10);
+      setFormData({ ...formData, [name]: limitedValue });
+      if (limitedValue.length > 0 && limitedValue.length !== 10) {
+        setErrors({ ...errors, contactNo: 'Contact number must be exactly 10 digits' });
+      } else {
+        setErrors({ ...errors, contactNo: '' });
+      }
+    } else if (name.startsWith('typeOfContributionCheckbox')) {
+      const contributionType = value;
+      const updatedTypes = checked
+        ? [...formData.typeOfContribution, { type: contributionType, quantity: '' }]
+        : formData.typeOfContribution.filter((item) => item.type !== contributionType);
+      setFormData({ ...formData, typeOfContribution: updatedTypes });
+    } else if (name.startsWith('typeOfContributionQuantity')) {
+      const contributionType = name.replace('typeOfContributionQuantity-', '');
+      const updatedTypes = formData.typeOfContribution.map((item) =>
+        item.type === contributionType ? { ...item, quantity: value } : item
+      );
+      setFormData({ ...formData, typeOfContribution: updatedTypes });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Prevent submission if contactNo isn't exactly 10 digits
+    if (formData.contactNo.length !== 10) {
+     
+      return;
+    }
+
+    // Validate typeOfContribution
+    if (formData.typeOfContribution.length === 0) {
+      setMessage('Please select at least one contribution type.');
+      return;
+    }
+    if (formData.typeOfContribution.some(item => !item.quantity || parseInt(item.quantity) <= 0)) {
+      setMessage('Please provide a valid quantity (greater than 0) for all selected contribution types.');
+      return;
+    }
+
+   
+    if (!formData.fullName || !formData.email) {
+      setMessage('Please fill in all required fields.');
+      return;
+    }
+
+    console.log('Form Data:', formData);
+    setMessage('Submitting...');
     try {
       const response = await axios.post('http://localhost:5000/api/non-financial/contributions', formData);
       setMessage(response.data.message);
@@ -31,15 +80,15 @@ function App() {
         country: '',
         address: '',
         specialNote: '',
-        typeOfContribution: '',
-        quantity: '',
+        typeOfContribution: [],
       });
+      setErrors({ contactNo: '' });
     } catch (error) {
+      console.error('Submission Error:', error.response?.data);
       setMessage(error.response?.data?.message || 'Failed to submit contribution');
     }
   };
 
-  // Auto-clear message after 5 seconds
   useEffect(() => {
     if (message) {
       const timer = setTimeout(() => setMessage(''), 5000);
@@ -48,7 +97,6 @@ function App() {
   }, [message]);
 
   const contributionTypes = [
-    'Select Type of Contribution',
     'Clothing',
     'Food Supplies',
     'Medical Supplies',
@@ -56,41 +104,40 @@ function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-8">
-      {/* Message Display Section with Dismiss Button */}
+    <div className="min-h-screen bg-blue-50 flex flex-col items-center justify-center p-6">
       {message && (
-        <div className="w-full max-w-2xl mb-6">
+        <div className="w-full max-w-2xl mb-4">
           <div
-            className={`p-4 rounded-lg shadow-md flex justify-between items-center ${
+            className={`p-3 rounded-lg text-center ${
               message.includes('successfully')
-                ? 'bg-green-100 border border-green-400 text-green-800'
-                : 'bg-red-100 border border-red-400 text-red-800'
+                ? 'bg-green-200 text-green-700'
+                : message === 'Submitting...'
+                ? 'bg-blue-200 text-blue-700'
+                : 'bg-red-50 border-red-200 text-red-800'
             }`}
           >
-            <p className="text-lg font-semibold">{message}</p>
-            <button
-              onClick={() => setMessage('')}
-              className="text-sm font-medium underline hover:text-gray-600"
-            >
-              Dismiss
-            </button>
+            <p className="text-xs font-semibold tracking-wide">
+              {message.includes('successfully')
+                ? 'Non - Financial Contribution Recorded Successfully'
+                : message}
+            </p>
           </div>
         </div>
       )}
 
-      {/* Form Section */}
-      <div className="bg-white p-8 rounded-lg shadow-xl w-full max-w-2xl border border-gray-200">
-        <h2 className="text-2xl font-semibold mb-8 text-center text-gray-800 uppercase tracking-wide">
+      <div className="bg-white p-6 border border-gray-300 w-full max-w-2xl shadow-sm">
+        <h2 className="text-lg font-semibold mb-6 text-center text-gray-900 uppercase tracking-widest border-b border-gray-200 pb-2">
           Non-Financial Contribution Form
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Section 1: Your Information */}
-          <div className="border-b border-gray-200 pb-6">
-            <h3 className="text-lg font-semibold text-gray-700 mb-4">Your Information</h3>
-            <div className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="border-b border-gray-200 pb-4">
+            <h3 className="text-sm font-semibold text-gray-800 mb-3 uppercase tracking-wide">
+              Your Information
+            </h3>
+            <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-600 mb-2">
+                <label className="block text-xs font-medium text-gray-700 mb-1">
                   Full Name/Organization Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -98,14 +145,14 @@ function App() {
                   name="fullName"
                   value={formData.fullName}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                  className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                   placeholder="Enter Full Name or Organization"
                   required
                 />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-600 mb-2">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
                     Contact No <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -113,13 +160,17 @@ function App() {
                     name="contactNo"
                     value={formData.contactNo}
                     onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                    placeholder="Enter Contact No"
+                    maxLength="10"
+                    className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
+                    placeholder="Enter Contact No (10 digits)"
                     required
                   />
+                  {errors.contactNo && (
+                    <p className="text-xs text-red-500 mt-1">{errors.contactNo}</p>
+                  )}
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-600 mb-2">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
                     Email <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -127,43 +178,43 @@ function App() {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                     placeholder="Enter Email"
                     required
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-600 mb-2">Country</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Country</label>
                   <input
                     type="text"
                     name="country"
                     value={formData.country}
                     onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                     placeholder="Enter Country"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-600 mb-2">Address</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Address</label>
                   <input
                     type="text"
                     name="address"
                     value={formData.address}
                     onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                     placeholder="Enter Address"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-600 mb-2">Special Note</label>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Special Note</label>
                 <textarea
                   name="specialNote"
                   value={formData.specialNote}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                  className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                   placeholder="Enter Special Note (Optional)"
                   rows="2"
                 />
@@ -171,54 +222,57 @@ function App() {
             </div>
           </div>
 
-          {/* Section 2: Contribution Information */}
-          <div className="border-b border-gray-200 pb-6">
-            <h3 className="text-lg font-semibold text-gray-700 mb-4">Contribution Information</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="pb-4">
+            <h3 className="text-sm font-semibold text-gray-800 mb-3 uppercase tracking-wide">
+              Contribution Information
+            </h3>
+            <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className="text-sm font-medium text-gray-600 mb-2">
+                <label className="block text-xs font-medium text-gray-700 mb-2">
                   Type of Contribution <span className="text-red-500">*</span>
                 </label>
-                <select
-                  name="typeOfContribution"
-                  value={formData.typeOfContribution}
-                  onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  required
-                >
-                  {contributionTypes.map((type, index) => (
-                    <option
-                      key={index}
-                      value={type === 'Select Type of Contribution' ? '' : type}
-                      disabled={type === 'Select Type of Contribution'}
-                    >
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-600 mb-2">
-                  Quantity <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  name="quantity"
-                  value={formData.quantity}
-                  onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  placeholder="Enter Quantity"
-                  required
-                />
+                <div className="space-y-2">
+                  {contributionTypes.map((type, index) => {
+                    const selectedItem = formData.typeOfContribution.find((item) => item.type === type);
+                    return (
+                      <div key={index} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            name={`typeOfContributionCheckbox-${type}`}
+                            value={type}
+                            checked={!!selectedItem}
+                            onChange={handleChange}
+                            className="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                            required={formData.typeOfContribution.length === 0}
+                          />
+                          <label className="ml-2 text-xs font-medium text-gray-700">
+                            {type}
+                          </label>
+                        </div>
+                        <input
+                          type="number"
+                          name={`typeOfContributionQuantity-${type}`}
+                          value={selectedItem ? selectedItem.quantity : ''}
+                          onChange={handleChange}
+                          className="w-20 p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
+                          placeholder="Qty"
+                          disabled={!selectedItem}
+                          required={!!selectedItem}
+                          min="1"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Buttons */}
-          <div className="flex justify-center gap-6 mt-8">
+          <div className="flex justify-center gap-4 mt-6">
             <button
               type="button"
-              className="w-48 bg-[#1A3C5E] text-white py-3 rounded-md hover:bg-[#14334D] transition font-semibold uppercase tracking-wider shadow-md border border-[#1A3C5E]"
+              className="w-32 bg-blue-600 text-white rounded-md py-2 hover:bg-blue-700 transition text-xs font-medium uppercase tracking-wider"
               onClick={() => setFormData({
                 fullName: '',
                 contactNo: '',
@@ -226,15 +280,14 @@ function App() {
                 country: '',
                 address: '',
                 specialNote: '',
-                typeOfContribution: '',
-                quantity: '',
+                typeOfContribution: [],
               })}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="w-48 bg-[#28A745] text-white py-3 rounded-md hover:bg-[#218838] transition font-semibold uppercase tracking-wider shadow-md border border-[#28A745]"
+              className="w-32 bg-green-600 text-white rounded-md py-2 hover:bg-green-700 transition text-xs font-medium uppercase tracking-wider"
             >
               Contribute
             </button>
