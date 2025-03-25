@@ -2,25 +2,15 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const TotalFinancialContribution = () => {
-  const [finalAmount, setFinalAmount] = useState(0);
+  const [totalAmount, setTotalAmount] = useState(0);
 
   useEffect(() => {
     const fetchTotalAmount = async () => {
       try {
-        // Fetch total amount from backend
         const response = await axios.get('http://localhost:5000/api/financial/total-amount');
-        const amount = Number(response.data.totalAmount);  // Example: 20200, 2020000, etc.
-        
-        const amountStr = amount.toString();
-        const mid = Math.floor(amountStr.length / 2);
-        
-        // If odd number of digits, first part gets extra digit
-        const firstPart = parseInt(amountStr.slice(0, mid));
-        const secondPart = parseInt(amountStr.slice(mid));
-
-        const total = (isNaN(firstPart) ? 0 : firstPart) + (isNaN(secondPart) ? 0 : secondPart);
-        setFinalAmount(total);
-
+        console.log('Backend response:', response.data); 
+        const amount = Number(response.data.totalAmount); // Convert to number
+        setTotalAmount(amount);
       } catch (error) {
         console.error('Error fetching total amount:', error);
       }
@@ -32,7 +22,9 @@ const TotalFinancialContribution = () => {
   return (
     <div style={styles.container}>
       <h2 style={styles.title}>TOTAL FINANCIAL CONTRIBUTION:</h2>
-      <p style={styles.amount}>Rs: {finalAmount}</p>
+      <p style={styles.amount}>
+        Rs: {totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+      </p>
     </div>
   );
 };

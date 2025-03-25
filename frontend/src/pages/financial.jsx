@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'; // Added useEffect
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 
 function App() {
@@ -14,16 +14,57 @@ function App() {
   });
 
   const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState({ contactNo: '', creditCardNo: '' });
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (name === 'creditCardNo') {
+      // Allow only numbers and limit to 16 digits
+      const numericValue = value.replace(/\D/g, '');
+      const limitedValue = numericValue.slice(0, 16);
+      setFormData({ ...formData, [name]: limitedValue });
+      // Validate credit card number length
+      if (limitedValue.length > 0 && limitedValue.length !== 16) {
+        setErrors({ ...errors, creditCardNo: 'Credit card number must be exactly 16 digits' });
+      } else {
+        setErrors({ ...errors, creditCardNo: '' });
+      }
+    } else if (name === 'contactNo') {
+      // Allow only numbers and limit to 10 digits
+      const numericValue = value.replace(/\D/g, '');
+      const limitedValue = numericValue.slice(0, 10);
+      setFormData({ ...formData, [name]: limitedValue });
+      // Validate phone number length
+      if (limitedValue.length > 0 && limitedValue.length !== 10) {
+        setErrors({ ...errors, contactNo: 'Contact number must be exactly 10 digits' });
+      } else {
+        setErrors({ ...errors, contactNo: '' });
+      }
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Prevent submission if contactNo or creditCardNo don't meet length requirements
+    if (formData.contactNo.length !== 10 || formData.creditCardNo.length !== 16) {
+     
+      return;
+    }
+
+    
+    if (!formData.fullName || !formData.email || !formData.amount) {
+      setMessage('Please fill in all required fields.');
+      return;
+    }
+
+    console.log('Form Data:', formData); 
+    setMessage('Submitting...'); // Give feedback before the request
     try {
       const response = await axios.post('http://localhost:5000/api/financial/contributions', formData);
-      setMessage(response.data.message);
+      setMessage(response.data.message); // Update to success message after response
       setFormData({
         fullName: '',
         contactNo: '',
@@ -34,12 +75,17 @@ function App() {
         amount: '',
         creditCardNo: '',
       });
+      setErrors({ contactNo: '', creditCardNo: '' });
     } catch (error) {
-      setMessage(error.response?.data?.message || 'Failed to submit contribution');
+      console.error('Submission Error:', error.message);
+      if (error.code === 'ERR_CONNECTION_REFUSED') {
+        setMessage('Failed to connect to the server. Please ensure the backend server is running on http://localhost:5000.');
+      } else {
+        setMessage(error.response?.data?.message || 'Failed to submit contribution');
+      }
     }
   };
 
-  // Auto-clear message after 5 seconds
   useEffect(() => {
     if (message) {
       const timer = setTimeout(() => setMessage(''), 5000);
@@ -48,41 +94,43 @@ function App() {
   }, [message]);
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-8">
-      {/* Message Display Section with Dismiss Button */}
+    <div className="min-h-screen bg-blue-50 flex flex-col items-center justify-center p-6">
+      {/* Message Display Section */}
       {message && (
-        <div className="w-full max-w-2xl mb-6">
+        <div className="w-full max-w-2xl mb-4">
           <div
-            className={`p-4 rounded-lg shadow-md flex justify-between items-center ${
+            className={`p-3 rounded-lg text-center ${
               message.includes('successfully')
-                ? 'bg-green-100 border border-green-400 text-green-800'
-                : 'bg-red-100 border border-red-400 text-red-800'
+                ? 'bg-green-200 text-green-700'
+                : message === 'Submitting...'
+                ? 'bg-blue-200 text-blue-700'
+                : 'bg-red-50 border-red-200 text-red-800'
             }`}
           >
-            <p className="text-lg font-semibold">{message}</p>
-            <button
-              onClick={() => setMessage('')}
-              className="text-sm font-medium underline hover:text-gray-600"
-            >
-              Dismiss
-            </button>
+            <p className="text-xs font-semibold tracking-wide">
+              {message.includes('successfully')
+                ? 'Financial Contribution Recorded Successfully'
+                : message}
+            </p>
           </div>
         </div>
       )}
 
       {/* Form Section */}
-      <div className="bg-white p-8 rounded-lg shadow-xl w-full max-w-2xl border border-gray-200">
-        <h2 className="text-2xl font-semibold mb-8 text-center text-gray-800 uppercase tracking-wide">
+      <div className="bg-white p-6 border border-gray-300 w-full max-w-2xl shadow-sm">
+        <h2 className="text-lg font-semibold mb-6 text-center text-gray-900 uppercase tracking-widest border-b border-gray-200 pb-2">
           Financial Contribution Form
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: Your Information */}
-          <div className="border-b border-gray-200 pb-6">
-            <h3 className="text-lg font-semibold text-gray-700 mb-4">Your Information</h3>
-            <div className="space-y-5">
+          <div className="border-b border-gray-200 pb-4">
+            <h3 className="text-sm font-semibold text-gray-800 mb-3 uppercase tracking-wide">
+              Your Information
+            </h3>
+            <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-600 mb-2">
+                <label className="block text-xs font-medium text-gray-700 mb-1">
                   Full Name/Organization Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -90,14 +138,14 @@ function App() {
                   name="fullName"
                   value={formData.fullName}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                  className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                   placeholder="Enter Full Name or Organization"
                   required
                 />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-600 mb-2">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
                     Contact No <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -105,13 +153,17 @@ function App() {
                     name="contactNo"
                     value={formData.contactNo}
                     onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                    placeholder="Enter Contact No"
+                    maxLength="10"
+                    className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
+                    placeholder="Enter Contact No (10 digits)"
                     required
                   />
+                  {errors.contactNo && (
+                    <p className="text-xs text-red-500 mt-1">{errors.contactNo}</p>
+                  )}
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-600 mb-2">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
                     Email <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -119,43 +171,43 @@ function App() {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                     placeholder="Enter Email"
                     required
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-600 mb-2">Country</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Country</label>
                   <input
                     type="text"
                     name="country"
                     value={formData.country}
                     onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                     placeholder="Enter Country"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-600 mb-2">Address</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Address</label>
                   <input
                     type="text"
                     name="address"
                     value={formData.address}
                     onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                     placeholder="Enter Address"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-600 mb-2">Special Note</label>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Special Note</label>
                 <textarea
                   name="specialNote"
                   value={formData.specialNote}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                  className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                   placeholder="Enter Special Note (Optional)"
                   rows="2"
                 />
@@ -164,11 +216,13 @@ function App() {
           </div>
 
           {/* Section 2: Contribution Information */}
-          <div className="border-b border-gray-200 pb-6">
-            <h3 className="text-lg font-semibold text-gray-700 mb-4">Contribution Information</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="pb-4">
+            <h3 className="text-sm font-semibold text-gray-800 mb-3 uppercase tracking-wide">
+              Contribution Information
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-gray-600 mb-2">
+                <label className="block text-xs font-medium text-gray-700 mb-1">
                   Amount <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -176,13 +230,13 @@ function App() {
                   name="amount"
                   value={formData.amount}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                  className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
                   placeholder="Enter Amount"
                   required
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-600 mb-2">
+                <label className="block text-xs font-medium text-gray-700 mb-1">
                   Credit Card No <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -190,19 +244,23 @@ function App() {
                   name="creditCardNo"
                   value={formData.creditCardNo}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  placeholder="Enter Credit Card No"
+                  maxLength="16"
+                  className="w-full p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-600 text-xs transition"
+                  placeholder="Enter Credit Card No (16 digits)"
                   required
                 />
+                {errors.creditCardNo && (
+                  <p className="text-xs text-red-500 mt-1">{errors.creditCardNo}</p>
+                )}
               </div>
             </div>
           </div>
 
           {/* Buttons */}
-          <div className="flex justify-center gap-6 mt-8">
+          <div className="flex justify-center gap-4 mt-6">
             <button
               type="button"
-              className="w-48 bg-[#1A3C5E] text-white py-2.5 rounded-md hover:bg-[#14334D] transition font-medium"
+              className="w-32 bg-blue-600 text-white rounded-md py-2 hover:bg-blue-700 transition text-xs font-medium uppercase tracking-wider"
               onClick={() => setFormData({
                 fullName: '',
                 contactNo: '',
@@ -218,9 +276,9 @@ function App() {
             </button>
             <button
               type="submit"
-              className="w-48 bg-[#28A745] text-white py-2.5 rounded-md hover:bg-[#218838] transition font-medium"
+              className="w-32 bg-green-600 text-white rounded-md py-2 hover:bg-green-700 transition text-xs font-medium uppercase tracking-wider"
             >
-              Submit Contribution
+              Contribute
             </button>
           </div>
         </form>
