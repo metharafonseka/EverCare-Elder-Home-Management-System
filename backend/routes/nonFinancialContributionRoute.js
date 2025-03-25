@@ -1,9 +1,9 @@
-// routes/nonFinancialContributionRoute.js
+
 const express = require('express');
 const router = express.Router();
 const nonFinancialContributionController = require('../controllers/nonFinancialContributionController');
 
-// Define routes
+//  routes
 router.post('/contributions', nonFinancialContributionController.createContribution);
 router.get('/contributions', nonFinancialContributionController.getAllContributions);
 router.get('/contributions/:id', nonFinancialContributionController.getContributionById);
