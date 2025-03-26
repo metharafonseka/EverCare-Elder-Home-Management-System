@@ -7,7 +7,7 @@ import Financial from "../src/pages/financial";
 import NonFinancial from "../src/pages/nonFinancial";  
 import AdminNonFinancial from "../src/pages/adminViewNonfinancial";
 import TotalFinancial from "../src/pages/totalFinancialContribution.jsx";
-import MedicalRecordAdd from './pages/MedicalRecordAdd.jsx';
+import MedicalRecordAdd from "./Pages/MedicalRecordAdd";
 import MedicalRecordEdit from "./pages/MedicalRecordEdit";
 import MedicationAdd from "./pages/MedicationAdd"
 import MedicalRecordViewAdmin from "./pages/MedicalRecordViewAdmin"

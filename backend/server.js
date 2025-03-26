@@ -15,7 +15,6 @@ const medicationRoutes = require('./routes/medicationRoutes');
 const { scheduleReset } = require('./resetAdministration');
 
 
-
 // Connect to MongoDB with error handling
 connectDB()
   .then(() => console.log('MongoDB connected'))
@@ -23,7 +22,6 @@ connectDB()
     console.error('MongoDB connection error:', err);
     process.exit(1); // Exit the process if MongoDB fails to connect
   });
-
 
 const app = express();
 
