@@ -19,6 +19,7 @@ const LoginFamilyPage = () => {
       }
 
       localStorage.setItem("token", response.data.token);
+
       localStorage.setItem("userEmail", response.data.user.email);
       navigate('/resident-details');
     } catch (error) {

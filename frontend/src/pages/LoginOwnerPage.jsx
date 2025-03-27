@@ -19,7 +19,9 @@ const LoginOwnerPage = () => {
       }
 
       localStorage.setItem("token", response.data.token);
-      navigate('/adminvisit');
+
+      navigate('/admin/Dashboard'); // Redirecting to AddResident after admin login
+
     } catch (error) {
       console.error('Login failed', error);
       alert('Login failed. Please check your credentials.');
