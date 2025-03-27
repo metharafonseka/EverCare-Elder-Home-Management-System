@@ -1,4 +1,4 @@
-//LoginForm.jsx //
+//LoginForm.jsx
 import React, { useState } from "react";
 
 const LoginForm = ({ handleLogin, buttonText }) => {
@@ -10,66 +10,35 @@ const LoginForm = ({ handleLogin, buttonText }) => {
     handleLogin(email, password);
   };
 
-  // Inline CSS for the login form
-  const formStyle = {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: '30px',
-    borderRadius: '8px',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-    maxWidth: '400px',
-    margin: 'auto',
-  };
-
-  const inputStyle = {
-    width: '100%',
-    padding: '12px',
-    margin: '10px 0',
-    border: '2px solid #ccc',
-    borderRadius: '6px',
-    fontSize: '1rem',
-    outline: 'none',
-    transition: 'border 0.3s ease',
-  };
-
-  const buttonStyle = {
-    padding: '12px',
-    fontSize: '1.1rem',
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    transition: 'background-color 0.3s ease, transform 0.3s ease',
-    width: '100%',
-  };
-
-  const buttonHoverStyle = {
-    ...buttonStyle,
-    backgroundColor: '#0056b3',
-    transform: 'translateY(-4px)',
-  };
-
   return (
-    <form onSubmit={onSubmit} style={formStyle}>
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        style={inputStyle}
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        style={inputStyle}
-      />
-      <button type="submit" style={buttonStyle} onMouseOver={() => (buttonStyle.backgroundColor = "#0056b3")}>
+    <form
+      onSubmit={onSubmit}
+      className="max-w-md w-full mx-auto bg-white p-8 rounded-lg shadow-lg space-y-6"
+    >
+      <div>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150"
+          required
+        />
+      </div>
+      <div>
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150"
+          required
+        />
+      </div>
+      <button
+        type="submit"
+        className="w-full px-4 py-3 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150"
+      >
         {buttonText}
       </button>
     </form>

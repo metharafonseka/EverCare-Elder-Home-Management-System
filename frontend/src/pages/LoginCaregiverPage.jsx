@@ -19,16 +19,19 @@ const LoginCaregiverPage = () => {
       }
 
       localStorage.setItem("token", response.data.token);
-      navigate('/caregiverDashboard'); // Redirect caregiver to their dashboard
+      navigate('/caregiverDashboard');
     } catch (error) {
       console.error('Login failed', error);
+      alert('Login failed. Please check your credentials.');
     }
   };
 
   return (
-    <div>
-      <h1>Caregiver Login</h1>
-      <LoginForm handleLogin={handleLogin} buttonText="Login as Caregiver" />
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="text-center">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Caregiver Login</h1>
+        <LoginForm handleLogin={handleLogin} buttonText="Login as Caregiver" />
+      </div>
     </div>
   );
 };
