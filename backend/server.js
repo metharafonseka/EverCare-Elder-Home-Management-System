@@ -13,6 +13,10 @@ const nonFinancialContributionRoutes = require('./routes/nonFinancialContributio
 const medicalRecordRoutes = require('./routes/medicalRecordRoutes');
 const medicationRoutes = require('./routes/medicationRoutes');
 const { scheduleReset } = require('./resetAdministration');
+const caregiverRoutes = require('./routes/caregiverRoutes');
+const caregiverAssignRoutes = require('./routes/caregiverAssignRoutes');
+
+const statsRoutes = require('./routes/statsRoutes'); // Added statsRoutes
 
 
 // Connect to MongoDB with error handling
@@ -41,6 +45,10 @@ app.use('/api/non-financial', nonFinancialContributionRoutes);
 app.use('/api', medicalRecordRoutes);
 app.use('/api', medicationRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/caregivers', caregiverRoutes);
+app.use('/api/caregiverassignments', caregiverAssignRoutes);
+app.use('/api/stats', statsRoutes); // Added this line
+
 
 
 const PORT = process.env.PORT || 5000;

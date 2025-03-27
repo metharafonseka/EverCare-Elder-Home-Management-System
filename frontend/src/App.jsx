@@ -20,12 +20,23 @@ import MedicalRecordViewCaregiver from './pages/MedicalRecordViewCaregiver';
 import MedicationViewCaregiver from './pages/MedicationViewCaregiver';
 import NonFinancialUpdation from "../src/pages/nonFinancialUpdatation.jsx";
 import MainContribution from "../src/pages/contributeMainPage.jsx";  
+import AddCaregiver from './pages/AddCaregiver';
+import DeleteCaregiver from './pages/DeleteCaregiver';
+import AssignCaregiver from './pages/AssignCaregiver';
+import ManageAssignments from './pages/ManageAssignments';
+import ViewAssignmentTable from './pages/ViewAssignmentTable'; // Updated import
+import ProtectedRoute from './components/ProtectedRoute';
+import AdminLayout from './components/AdminLayout';
+import AdminDashboard from './components/AdminDashboard';
+import CaregiverProtecedRoute from './components/CaregiverProtectedRoute';
+import CaregiverLayout from './components/CaregiverLayout';
 
 
 function App() {
   return (
     <Router>
       <Routes>
+      <Route path="/ChooseUserPage" element={<ChooseUserPage />} />
         <Route path="/familyLogin" element={<LoginFamilyPage />} />
         <Route path="/caregiverLogin" element={<LoginCaregiverPage />} />
         <Route path="/ownerLogin" element={<LoginOwnerPage />} />
@@ -50,6 +61,47 @@ function App() {
         <Route path="/medicalRecordViewCaregiver" element={<MedicalRecordViewCaregiver/>}/>
         <Route path="/medicationViewCaregiver" element={<MedicationViewCaregiver/>}/>
         
+        <Route path="/AddCaregiver" element={<AddCaregiver />} />
+        <Route path="/DeleteCaregiver" element={<DeleteCaregiver />} />
+        <Route path="/AssignCaregiver" element={<AssignCaregiver />} />
+        <Route path="/ManageAssignments" element={<ManageAssignments />} />
+        <Route path="/ViewAssignmentTable" element={<ViewAssignmentTable />} />
+        <Route path="/AdminDashboard" element={<AdminDashboard />} />
+        
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/admin23" element={<ProtectedRoute> <AdminLayout /></ProtectedRoute>}></Route>
+          <Route path="/admin/add-caregiver" element={<ProtectedRoute> <AddCaregiver /></ProtectedRoute>}></Route>
+          <Route path="/admin/caregiver-list" element={<ProtectedRoute> <DeleteCaregiver/></ProtectedRoute>}></Route>
+          <Route path="/admin/assign-caregiver" element={<ProtectedRoute> <AssignCaregiver/></ProtectedRoute>}></Route>
+          <Route path="/admin/manage-assignments" element={<ProtectedRoute> <ManageAssignments/></ProtectedRoute>}></Route>
+          <Route path="/admin/Dashboard" element={<ProtectedRoute> <AdminDashboard/></ProtectedRoute>}></Route>
+          <Route path="/admin/medical-records" element={<ProtectedRoute> <MedicalRecordViewAdmin/></ProtectedRoute>}></Route>
+          <Route path="/admin/medical-record-history" element={<ProtectedRoute> <MedicalRecordHistory/></ProtectedRoute>}></Route>
+          <Route path="/admin/medications" element={<ProtectedRoute> <MedicationViewAdmin/></ProtectedRoute>}></Route>
+
+          {/* Add more admin routes here */}
+        </Route>
+
+          {/* Caregiver Routes */}
+      <Route
+        path="/caregiver"
+        element={
+          <CaregiverProtecedRoute>
+            <CaregiverLayout />
+          </CaregiverProtecedRoute>
+        }
+      >
+        <Route path="/caregiver/assignments" element={<ViewAssignmentTable/>} />
+        <Route path="/caregiver/medical-records" element={<MedicalRecordViewCaregiver />} />
+        <Route path="/caregiver/medications" element={<MedicationViewCaregiver/>} />
+      </Route>
 
         <Route path="/" element={<ChooseUserPage />} />
       </Routes>

@@ -1,3 +1,4 @@
+//backend/routes/medicationRoutes
 const express = require('express');
 const router = express.Router();
 const medicationController = require('../controllers/medicationController');

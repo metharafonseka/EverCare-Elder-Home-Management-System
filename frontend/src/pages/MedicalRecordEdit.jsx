@@ -125,7 +125,7 @@ function MedicalRecordEdit() {
 
       setTimeout(() => {
         setSuccessMessage("");
-        navigate('/medicalRecordViewAdmin');
+        navigate('/admin/medical-records');
       }, 2000);
     } catch (error) {
       console.error('Error updating medical record:', error);

@@ -22,7 +22,7 @@ const LoginOwnerPage = () => {
       }
 
       localStorage.setItem("token", response.data.token);
-      navigate('/next'); // Redirecting to AddResident after admin login
+      navigate('/admin/Dashboard'); // Redirecting to AddResident after admin login
     } catch (error) {
       console.error('Login failed', error);
     }

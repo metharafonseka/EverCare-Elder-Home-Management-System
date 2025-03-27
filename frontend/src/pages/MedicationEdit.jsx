@@ -169,7 +169,7 @@ const MedicationEdit = () => {
 
       setSuccessMessage("Medication schedule updated successfully!");
       setTimeout(() => {
-        navigate("/medicationViewAdmin");
+        navigate("/admin/medications");
       }, 2000); 
     } catch (error) {
       console.error("Error updating medication:", error);

@@ -1,3 +1,4 @@
+//backend/routes/medicalRecordRoutes
 const express = require('express');
 const router = express.Router();
 const medicalRecordController = require('../controllers/medicalRecordController');
