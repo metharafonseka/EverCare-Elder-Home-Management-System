@@ -28,7 +28,9 @@ exports.login = async (req, res) => {
     }
 
     const token = jwt.sign(
+
       { id: user._id, userType: user.userType, email: user.email },
+
       process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
@@ -43,7 +45,7 @@ exports.login = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("🔥 Server Error:", error);
+    console.error("Server Error:", error);
     res.status(500).json({ message: "Server error" });
   }
 };
