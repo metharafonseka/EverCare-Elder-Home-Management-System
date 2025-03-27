@@ -3,15 +3,28 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+  name: { 
+    type: String, 
+    required: true 
+    },
+  email: { 
+    type: String, 
+    required: true,
+    unique: true 
+    },
+  password: { 
+    type: String,
+    required: true 
+   },
   userType: { 
     type: String, 
     enum: ["resident/family", "caregiver", "admin"], 
     required: true 
-  }, // Added userType field
-  createdAt: { type: Date, default: Date.now },
+  }, 
+  createdAt: { 
+    type: Date, 
+    default: Date.now 
+    },
 });
 
 // Hash password before saving

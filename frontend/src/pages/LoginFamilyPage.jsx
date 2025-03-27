@@ -19,16 +19,21 @@ const LoginFamilyPage = () => {
       }
 
       localStorage.setItem("token", response.data.token);
-      navigate('/medicalRecordViewFamily'); // Redirect family to their dashboard
+
+      localStorage.setItem("userEmail", response.data.user.email);
+      navigate('/resident-details');
     } catch (error) {
       console.error('Login failed', error);
+      alert('Login failed. Please check your credentials.');
     }
   };
 
   return (
-    <div>
-      <h1>Family Member Login</h1>
-      <LoginForm handleLogin={handleLogin} buttonText="Login as Family Member" />
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="text-center">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Family Member Login</h1>
+        <LoginForm handleLogin={handleLogin} buttonText="Login as Family Member" />
+      </div>
     </div>
   );
 };
