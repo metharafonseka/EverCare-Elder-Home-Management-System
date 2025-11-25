@@ -1,9 +1,9 @@
-//residentRoutes.js
 const express = require('express');
 const Resident = require('../models/Resident');
-const User = require('../models/User'); // Import User model
+const DeactivatedResident = require('../models/DeactivatedResident'); // Import new model
+const User = require('../models/User');
 const authMiddleware = require('../middleware/authMiddleware');
-const bcrypt = require('bcryptjs'); // For password hashing
+const bcrypt = require('bcryptjs');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs');
@@ -46,15 +46,14 @@ const sendLoginCredentialsEmail = async (toEmail, fullName, loginEmail, tempPass
 
 // Function to get the next available residentId
 const getNextResidentId = async () => {
-  const lastResident = await Resident.findOne().sort({ residentId: -1 }); // Find highest ID
-  return lastResident ? lastResident.residentId + 1 : 1; // If no resident, start from 1
+  const lastResident = await Resident.findOne().sort({ residentId: -1 });
+  return lastResident ? lastResident.residentId + 1 : 1;
 };
 
-//Add new resident
+// Add new resident
 router.post(
   '/',
   [
-    // Required field validations
     body('fullName').trim().notEmpty().withMessage('Full Name is required'),
     body('dob').notEmpty().withMessage('Date of Birth is required'),
     body('gender').notEmpty().withMessage('Gender is required'),
@@ -68,7 +67,6 @@ router.post(
     body('bedNumber').trim().notEmpty().withMessage('Bed Number is required'),
     body('dateOfAdmission').notEmpty().withMessage('Date of Admission is required'),
 
-    // Phone number format validation (10 digits)
     body('phoneNumber')
       .matches(/^\d{10}$/)
       .withMessage('Phone Number must be 10 digits'),
@@ -76,27 +74,24 @@ router.post(
       .matches(/^\d{10}$/)
       .withMessage('Family Contact Phone must be 10 digits'),
 
-    // Email format validation
     body('familyContactEmail')
       .isEmail()
       .withMessage('Family Contact Email must be a valid email address'),
 
-    // Date of Birth validation (must be at least 18 years old)
     body('dob').custom((value) => {
-    const dob = new Date(value);
-    const today = new Date();
-    let age = today.getFullYear() - dob.getFullYear(); 
-    const monthDiff = today.getMonth() - dob.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
-      age--;
-    }
-    if (age < 18) {
-      throw new Error('Resident must be at least 18 years old');
-    }
-    return true;
-  }),
+      const dob = new Date(value);
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const monthDiff = today.getMonth() - dob.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+        age--;
+      }
+      if (age < 60) {
+        throw new Error('Resident must be at least 60 years old');
+      }
+      return true;
+    }),
 
-    // Custom validation for unique roomNumber and bedNumber combination
     body('roomNumber').custom(async (value, { req }) => {
       const bedNumber = req.body.bedNumber;
       const existingResident = await Resident.findOne({
@@ -108,9 +103,16 @@ router.post(
       }
       return true;
     }),
+
+    body('familyContactEmail').custom(async (value) => {
+      const existingUser = await User.findOne({ email: value });
+      if (existingUser) {
+        throw new Error('User with this email already exists');
+      }
+      return true;
+    }),
   ],
   async (req, res) => {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
@@ -134,28 +136,22 @@ router.post(
 
       let photo = '';
 
-      // Check if an image file is uploaded
       if (!req.files || !req.files.photo) {
         return res.status(400).json({ error: 'No image file uploaded' });
       }
 
-      // Handle File Upload
       const file = req.files.photo;
       photo = `${Date.now()}_${file.name}`;
       const uploadPath = path.join(__dirname, '../uploads', photo);
 
-      // Ensure the 'uploads' folder exists before saving the file
       if (!fs.existsSync(path.join(__dirname, '../uploads'))) {
         fs.mkdirSync(path.join(__dirname, '../uploads'), { recursive: true });
       }
 
-      // Move file and only proceed if successful
       await file.mv(uploadPath);
 
-      // Generate a new residentId
       const residentId = await getNextResidentId();
 
-      // Create a new resident
       const newResident = new Resident({
         residentId,
         fullName,
@@ -176,17 +172,9 @@ router.post(
       await newResident.save();
       console.log("✅ Resident added successfully!");
 
-      // Check if the email is already used for a User
-      const existingUser = await User.findOne({ email: familyContactEmail });
-      if (existingUser) {
-        return res.status(400).json({ error: "User with this email already exists" });
-      }
-
-      // Generate a unique password using first name + residentId
       const tempPassword = `${fullName.split(" ")[0]}@${residentId}`;
       console.log(`🔑 Generated Password (Plaintext): ${tempPassword}`);
 
-      // Create a corresponding user for login
       const newUser = new User({
         name: fullName,
         email: familyContactEmail,
@@ -196,8 +184,7 @@ router.post(
 
       await newUser.save();
       console.log("✅ User login credentials created!");
-      
-      // Send email with login credentials
+
       await sendLoginCredentialsEmail(
         familyContactEmail,
         fullName,
@@ -205,7 +192,6 @@ router.post(
         tempPassword
       );
 
-      // Return the response
       return res.status(201).json({
         message: "Resident added successfully",
         residentId: newResident.residentId,
@@ -229,17 +215,27 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Get All Deactivated Residents
+router.get('/deactivated', async (req, res) => {
+  try {
+    const deactivatedResidents = await DeactivatedResident.find();
+    res.json(deactivatedResidents);
+  } catch (error) {
+    console.error('Error fetching deactivated residents:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 // Get resident details for the logged-in family member
 router.get('/resident-details', authMiddleware, async (req, res) => {
   try {
-    const { email } = req.user; // Extract email from the decoded JWT
-    console.log("Email from JWT Token:", email); // Log the email value
+    const { email } = req.user;
+    console.log("Email from JWT Token:", email);
 
     if (!email) {
       return res.status(400).json({ error: 'Email not found in token' });
     }
 
-    // Find the resident using the family contact email
     const resident = await Resident.findOne({ familyContactEmail: email });
 
     if (!resident) {
@@ -253,12 +249,10 @@ router.get('/resident-details', authMiddleware, async (req, res) => {
   }
 });
 
-
 // Update resident details
 router.put(
   '/:residentId',
   [
-    // Required field validations (optional for PUT, but enforced if provided)
     body('fullName').optional().trim().notEmpty().withMessage('Full Name is required'),
     body('dob').optional().notEmpty().withMessage('Date of Birth is required'),
     body('gender').optional().notEmpty().withMessage('Gender is required'),
@@ -272,7 +266,6 @@ router.put(
     body('bedNumber').optional().trim().notEmpty().withMessage('Bed Number is required'),
     body('dateOfAdmission').optional().notEmpty().withMessage('Date of Admission is required'),
 
-    // Phone number format validation
     body('phoneNumber')
       .optional()
       .matches(/^\d{10}$/)
@@ -282,13 +275,11 @@ router.put(
       .matches(/^\d{10}$/)
       .withMessage('Family Contact Phone must be 10 digits'),
 
-    // Email format validation
     body('familyContactEmail')
       .optional()
       .isEmail()
       .withMessage('Family Contact Email must be a valid email address'),
 
-    // Date of Birth validation (must be at least 18 years old)
     body('dob').optional().custom((value) => {
       const dob = new Date(value);
       const today = new Date();
@@ -297,20 +288,19 @@ router.put(
       if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
         age--;
       }
-      if (age < 18) {
-        throw new Error('Resident must be at least 18 years old');
+      if (age < 60) {
+        throw new Error('Resident must be at least 60 years old');
       }
       return true;
     }),
 
-    // Custom validation for unique roomNumber and bedNumber combination (excluding current resident)
     body('roomNumber').optional().custom(async (value, { req }) => {
       const bedNumber = req.body.bedNumber;
       if (value && bedNumber) {
         const existingResident = await Resident.findOne({
           roomNumber: value,
           bedNumber: bedNumber,
-          residentId: { $ne: req.params.residentId }, // Exclude the current resident
+          residentId: { $ne: req.params.residentId },
         });
         if (existingResident) {
           throw new Error('This Room Number and Bed Number combination is already in use');
@@ -318,9 +308,22 @@ router.put(
       }
       return true;
     }),
+
+    body('familyContactEmail').optional().custom(async (value, { req }) => {
+      const resident = await Resident.findOne({ residentId: req.params.residentId });
+      if (!resident) {
+        throw new Error('Resident not found');
+      }
+      if (value && value !== resident.familyContactEmail) {
+        const existingUser = await User.findOne({ email: value });
+        if (existingUser) {
+          throw new Error('User with this email already exists');
+        }
+      }
+      return true;
+    }),
   ],
   async (req, res) => {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
@@ -330,7 +333,6 @@ router.put(
       const { residentId } = req.params;
       const updateData = req.body;
 
-      // Handle file upload if a new photo is provided
       if (req.files && req.files.photo) {
         const file = req.files.photo;
         const photo = `${Date.now()}_${file.name}`;
@@ -350,7 +352,6 @@ router.put(
         return res.status(404).json({ error: 'Resident not found' });
       }
 
-      // Update corresponding user if email changes
       if (updateData.familyContactEmail) {
         await User.findOneAndUpdate(
           { email: updatedResident.familyContactEmail },
@@ -379,6 +380,58 @@ router.get('/:residentId', async (req, res) => {
     res.json(resident);
   } catch (error) {
     console.error('Error fetching resident:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// Delete a resident by residentId
+router.delete('/:residentId', async (req, res) => {
+  try {
+    const { residentId } = req.params;
+
+    // Find the resident
+    const resident = await Resident.findOne({ residentId });
+    if (!resident) {
+      return res.status(404).json({ error: 'Resident not found' });
+    }
+
+    // Copy resident to DeactivatedResident collection
+    const deactivatedResident = new DeactivatedResident({
+      residentId: resident.residentId,
+      fullName: resident.fullName,
+      dob: resident.dob,
+      gender: resident.gender,
+      phoneNumber: resident.phoneNumber,
+      address: resident.address,
+      photo: resident.photo,
+      familyContactName: resident.familyContactName,
+      familyContactPhone: resident.familyContactPhone,
+      relationshipToResident: resident.relationshipToResident,
+      familyContactEmail: resident.familyContactEmail,
+      roomNumber: resident.roomNumber,
+      bedNumber: resident.bedNumber,
+      dateOfAdmission: resident.dateOfAdmission,
+      deactivationDate: new Date(),
+    });
+    await deactivatedResident.save();
+
+    // Delete the associated user
+    await User.findOneAndDelete({ email: resident.familyContactEmail });
+
+    // Delete the resident's photo from the uploads directory, if it exists
+    if (resident.photo) {
+      const photoPath = path.join(__dirname, '../uploads', resident.photo);
+      if (fs.existsSync(photoPath)) {
+        fs.unlinkSync(photoPath);
+      }
+    }
+
+    // Delete the resident from Resident collection
+    await Resident.findOneAndDelete({ residentId });
+
+    res.status(200).json({ message: 'Resident deactivated successfully' });
+  } catch (error) {
+    console.error('Error deleting resident:', error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

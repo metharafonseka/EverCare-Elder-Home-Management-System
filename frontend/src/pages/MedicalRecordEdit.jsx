@@ -134,198 +134,207 @@ function MedicalRecordEdit() {
   };
 
   return (
-    <div className="min-h-screen bg-blue-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-2xl">
+    <div className="min-h-screen bg-gray-200 flex flex-col items-center justify-center p-6">
       {successMessage && (
-        <div className="bg-green-200 text-green-700 text-center py-3 rounded-md mb-6">
-          {successMessage}
+        <div className="w-full max-w-2xl mb-4">
+          <div className="p-4 rounded-lg text-center shadow-lg bg-green-100 text-green-900 border border-green-300">
+            <p className="text-sm font-medium tracking-wide">{successMessage}</p>
+          </div>
         </div>
       )}
-      <div className="w-full max-w-2xl bg-white rounded-xl shadow-md p-8">
-      
-        <h2 className="text-3xl font-semibold text-gray-800 mb-8 text-center">Edit Medical Record</h2>
+
+      <div className="bg-white p-6 border border-gray-400 w-full max-w-2xl shadow-lg">
+        <h2 className="text-lg font-bold mb-8 text-center text-navy-800 uppercase tracking-widest border-b border-gray-400 pb-2">
+          Edit Medical Record
+        </h2>
+
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 mb-1">
-              Resident ID <span className="text-red-500">*</span>
-            </label>
-            {loading ? (
-              <p className="text-gray-500">Loading residents...</p>
-            ) : error ? (
-              <p className="text-red-500">Error: {error}</p>
-            ) : (
-              <select
-                name="residentId"
-                value={formData.residentId}
+          <div className="space-y-7">
+            <div>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Resident ID <span className="text-red-600">*</span>
+              </label>
+              {loading ? (
+                <p className="text-sm text-gray-500">Loading residents...</p>
+              ) : error ? (
+                <p className="text-sm text-red-600">Error: {error}</p>
+              ) : (
+                <select
+                  name="residentId"
+                  value={formData.residentId}
+                  onChange={handleChange}
+                  required
+                  disabled
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                >
+                  <option value="" disabled>Select a resident</option>
+                  {residents.map((resident) => (
+                    <option key={resident.residentId} value={resident.residentId}>
+                      ID: {resident.residentId} ({resident.fullName})
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Diagnosis (Select or Type Custom)
+              </label>
+              <div className="flex space-x-2">
+                <select
+                  multiple
+                  name="diagnosis"
+                  value={formData.diagnosis}
+                  onChange={(e) => handleMultiSelectChange(e, 'diagnosis')}
+                  className="w-2/3 p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                  size="3"
+                >
+                  <option value="Diabetes">Diabetes</option>
+                  <option value="Hypertension">Hypertension</option>
+                  <option value="Asthma">Asthma</option>
+                  <option value="Heart Disease">Heart Disease</option>
+                  <option value="Alzheimers">Alzheimers</option>
+                  <option value="Parkinson’s Disease">Parkinson’s Disease</option>
+                </select>
+                <div className="w-1/3 flex flex-col space-y-2">
+                  <input
+                    type="text"
+                    value={customDiagnosis}
+                    onChange={(e) => setCustomDiagnosis(e.target.value)}
+                    placeholder="Add custom diagnosis"
+                    className="p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomDiagnosis}
+                    className="bg-green-500 text-white py-1 px-2 rounded-lg hover:bg-green-600 text-sm transition"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+              {formData.diagnosis.length > 0 && (
+                <p className="text-s text-gray-600 mt-1">Selected: {formData.diagnosis.join(', ')}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Allergies (Select or Type Custom)
+              </label>
+              <div className="flex space-x-2">
+                <select
+                  multiple
+                  name="allergies"
+                  value={formData.allergies}
+                  onChange={(e) => handleMultiSelectChange(e, 'allergies')}
+                  className="w-2/3 p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                  size="3"
+                >
+                  <option value="Penicillin">Penicillin</option>
+                  <option value="Peanuts">Peanuts</option>
+                  <option value="Pollen">Pollen</option>
+                  <option value="Shellfish">Shellfish</option>
+                  <option value="Latex">Latex</option>
+                </select>
+                <div className="w-1/3 flex flex-col space-y-2">
+                  <input
+                    type="text"
+                    value={customAllergy}
+                    onChange={(e) => setCustomAllergy(e.target.value)}
+                    placeholder="Add custom allergy"
+                    className="p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomAllergy}
+                    className="bg-green-500 text-white py-1 px-2 rounded-lg hover:bg-green-600 text-sm transition"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+              {formData.allergies.length > 0 && (
+                <p className="text-s text-gray-600 mt-1">Selected: {formData.allergies.join(', ')}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Treatment Plan <span className="text-red-600">*</span>
+              </label>
+              <textarea
+                name="treatmentPlan"
+                value={formData.treatmentPlan}
                 onChange={handleChange}
                 required
-                disabled
-                className="w-full p-2 border border-gray-300 bg-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="" disabled>Select a resident</option>
-                {residents.map((resident) => (
-                  <option key={resident.residentId} value={resident.residentId}>
-                    ID: {resident.residentId} ({resident.fullName})
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 mb-1">
-              Diagnosis (Select or Type Custom)
-            </label>
-            <div className="flex space-x-2">
-              <select
-                multiple
-                name="diagnosis"
-                value={formData.diagnosis}
-                onChange={(e) => handleMultiSelectChange(e, 'diagnosis')}
-                className="w-2/3 p-2 border border-gray-300 rounded-md bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                size="3"
-              >
-                <option value="Diabetes">Diabetes</option>
-                <option value="Hypertension">Hypertension</option>
-                <option value="Asthma">Asthma</option>
-                <option value="Heart Disease">Heart Disease</option>
-                <option value="Alzheimers">Alzheimers</option>
-                <option value="Parkinson’s Disease">Parkinson’s Disease</option>
-              </select>
-              <div className="w-1/3 flex flex-col space-y-2">
-                <input
-                  type="text"
-                  value={customDiagnosis}
-                  onChange={(e) => setCustomDiagnosis(e.target.value)}
-                  placeholder="Add custom diagnosis"
-                  className="p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={addCustomDiagnosis}
-                  className="bg-green-500 text-white py-1 px-2 rounded-md hover:bg-green-400"
-                >
-                  Add
-                </button>
-              </div>
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                placeholder="Enter treatment plan"
+                rows="2"
+              />
             </div>
-            {formData.diagnosis.length > 0 && (
-              <p className="text-sm text-gray-600 mt-1">Selected: {formData.diagnosis.join(', ')}</p>
-            )}
-          </div>
 
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 mb-1">
-              Allergies (Select or Type Custom)
-            </label>
-            <div className="flex space-x-2">
-              <select
-                multiple
-                name="allergies"
-                value={formData.allergies}
-                onChange={(e) => handleMultiSelectChange(e, 'allergies')}
-                className="w-2/3 p-2 border border-gray-300 rounded-md bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                size="3"
-              >
-                <option value="Penicillin">Penicillin</option>
-                <option value="Peanuts">Peanuts</option>
-                <option value="Pollen">Pollen</option>
-                <option value="Shellfish">Shellfish</option>
-                <option value="Latex">Latex</option>
-              </select>
-              <div className="w-1/3 flex flex-col space-y-2">
-                <input
-                  type="text"
-                  value={customAllergy}
-                  onChange={(e) => setCustomAllergy(e.target.value)}
-                  placeholder="Add custom allergy"
-                  className="p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={addCustomAllergy}
-                  className="bg-green-500 text-white py-1 px-2 rounded-md hover:bg-green-400"
-                >
-                  Add
-                </button>
-              </div>
+            <div>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Doctor <span className="text-red-600">*</span>
+              </label>
+              <input
+                type="text"
+                name="doctor"
+                value={formData.doctor}
+                onChange={handleChange}
+                required
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                placeholder="Enter doctor name"
+              />
             </div>
-            {formData.allergies.length > 0 && (
-              <p className="text-sm text-gray-600 mt-1">Selected: {formData.allergies.join(', ')}</p>
-            )}
+
+            <div>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Past Medical History
+              </label>
+              <textarea
+                name="pastMedicalHistory"
+                value={formData.pastMedicalHistory}
+                onChange={handleChange}
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                placeholder="Enter past medical history"
+                rows="2"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Additional Notes
+              </label>
+              <textarea
+                name="additionalNotes"
+                value={formData.additionalNotes}
+                onChange={handleChange}
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                placeholder="Enter additional notes"
+                rows="2"
+              />
+            </div>
           </div>
 
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 mb-1">
-              Treatment Plan <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              name="treatmentPlan"
-              value={formData.treatmentPlan}
-              onChange={handleChange}
-              required
-              className="w-full p-2 border border-gray-300 bg-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter treatment plan"
-              rows="2"
-            />
-          </div>
-
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 mb-1">
-              Doctor <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              name="doctor"
-              value={formData.doctor}
-              onChange={handleChange}
-              required
-              className="w-full p-2 border border-gray-300 bg-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter doctor name"
-            />
-          </div>
-
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 mb-1">Past Medical History</label>
-            <textarea
-              name="pastMedicalHistory"
-              value={formData.pastMedicalHistory}
-              onChange={handleChange}
-              className="w-full p-2 border border-gray-300 bg-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter past medical history"
-              rows="2"
-            />
-          </div>
-
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 mb-1">Additional Notes</label>
-            <textarea
-              name="additionalNotes"
-              value={formData.additionalNotes}
-              onChange={handleChange}
-              className="w-full p-2 border border-gray-300 bg-gray-50 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter additional notes"
-              rows="2"
-            />
-          </div>
-
-          <div className="flex justify-between space-x-4">
+          <div className="flex justify-center gap-4 mt-6">
             <button
               type="button"
               onClick={resetForm}
-              className="w-1/2 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+              className="w-32 bg-blue-600 text-white rounded-lg py-2 hover:bg-blue-700 transition text-sm font-medium tracking-wider"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="w-1/2 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
+              className="w-32 bg-green-600 text-white rounded-lg py-2 hover:bg-green-700 transition text-sm font-medium tracking-wider"
             >
               Update
             </button>
           </div>
         </form>
-      </div>
       </div>
     </div>
   );

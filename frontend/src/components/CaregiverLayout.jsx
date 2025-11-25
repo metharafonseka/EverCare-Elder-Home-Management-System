@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { FaStethoscope, FaUserNurse, FaNotesMedical, FaPills, FaSignOutAlt, FaBars, FaArrowRight } from 'react-icons/fa';
+import { FaHome, FaUserNurse, FaNotesMedical, FaPills, FaSignOutAlt, FaBars, FaArrowRight } from 'react-icons/fa';
 
 const CaregiverLayout = () => {
   const navigate = useNavigate();
@@ -29,22 +29,13 @@ const CaregiverLayout = () => {
         } md:relative md:translate-x-0 transition duration-200 ease-in-out z-20 shadow-lg`}
       >
         {/* EverCare Logo/Name with Medical Icon */}
-        <div className="flex items-center justify-center">
-          <FaStethoscope className="text-green-800 mr-2" />
-          <h1 className="text-2xl font-bold text-center">
-            <span className="text-green-800">E</span>verCare
+        <div className="flex items-center justify-center ">
+          <FaHome className="text-green-800 text-3xl mr-3" />
+          <h1 className="text-3xl font-bold tracking-tight text-center">
+          <span className="text-green-800">E</span>verCare
           </h1>
         </div>
         <nav className="space-y-2">
-          {/* Resident Assignments */}
-          <Link
-            to="/caregiver/assignments"
-            className={`flex items-center py-2.5 px-4 rounded transition duration-200 ${
-              isActive('/caregiver/assignments') ? 'bg-gray-100 text-green-800' : 'hover:bg-gray-50'
-            }`}
-          >
-            <FaUserNurse className="mr-3" /> Resident Assignments
-          </Link>
 
           {/* Resident Medical Records */}
           <Link

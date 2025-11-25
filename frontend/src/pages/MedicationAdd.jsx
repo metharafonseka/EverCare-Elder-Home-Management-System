@@ -15,6 +15,7 @@ const MedicationAdd = () => {
   });
   const [residents, setResidents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitLoading, setSubmitLoading] = useState(false);
   const [error, setError] = useState(null);
   const [dateError, setDateError] = useState("");
   const [successMessage, setSuccessMessage] = useState(""); 
@@ -98,6 +99,7 @@ const MedicationAdd = () => {
       return;
     }
 
+    setSubmitLoading(true);
     try {
       const medicationData = {
         residentId: formData.residentId,
@@ -129,10 +131,12 @@ const MedicationAdd = () => {
 
       setTimeout(() => {
         setSuccessMessage("");
+        setSubmitLoading(false);
       }, 3000); 
     } catch (error) {
       console.error('Error submitting medication:', error);
       alert(`Failed to submit medication: ${error.message}`);
+      setSubmitLoading(false);
     }
   };
 
@@ -149,31 +153,37 @@ const MedicationAdd = () => {
   };
 
   return (
-    <div className="min-h-screen bg-blue-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {successMessage && (
-          <div className="bg-green-200 text-green-800 text-center py-2 rounded-lg mb-4">
-            {successMessage}
+    <div className="min-h-screen bg-gray-200 flex flex-col items-center justify-center p-6">
+      {successMessage && (
+        <div className="w-full max-w-lg mb-4">
+          <div className="p-4 rounded-lg text-center shadow-lg bg-green-100 text-green-900 border border-green-300">
+            <p className="text-sm font-medium tracking-wide">{successMessage}</p>
           </div>
-        )}
-        <div className="bg-white p-6 rounded-lg shadow-lg">
-          <h2 className="text-2xl font-bold mb-10 text-center">New Medication Schedule</h2>
-          <form onSubmit={handleSubmit} className="space-y-4">
+        </div>
+      )}
+
+      <div className="bg-white p-6 border border-gray-300 w-full max-w-lg shadow-lg">
+        <h2 className="text-lg font-bold mb-8 text-center text-navy-800 uppercase tracking-widest border-b border-gray-400 pb-2">
+          New Medication Schedule
+        </h2>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-7">
             <div>
-              <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-                Resident ID <span className="text-red-500">*</span>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Resident ID <span className="text-red-600">*</span>
               </label>
               {loading ? (
-                <p>Loading residents...</p>
+                <p className="text-sm text-gray-500">Loading residents...</p>
               ) : error ? (
-                <p className="text-red-500">Error: {error}</p>
+                <p className="text-sm text-red-600">Error: {error}</p>
               ) : (
                 <select
                   name="residentId"
                   value={formData.residentId}
                   onChange={handleChange}
                   required
-                  className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
                 >
                   <option value="" disabled>Select a resident</option>
                   {residents.map((resident) => (
@@ -186,8 +196,8 @@ const MedicationAdd = () => {
             </div>
 
             <div>
-              <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-                Medication <span className="text-red-500">*</span>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Medication <span className="text-red-600">*</span>
               </label>
               <input
                 type="text"
@@ -196,7 +206,7 @@ const MedicationAdd = () => {
                 list="medicationOptions"
                 onChange={handleChange}
                 required
-                className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
                 placeholder="Select or type medication"
               />
               <datalist id="medicationOptions">
@@ -207,8 +217,8 @@ const MedicationAdd = () => {
             </div>
 
             <div>
-              <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-                Dosage <span className="text-red-500">*</span>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Dosage <span className="text-red-600">*</span>
               </label>
               <input
                 type="text"
@@ -216,15 +226,15 @@ const MedicationAdd = () => {
                 value={formData.dosage}
                 onChange={handleChange}
                 required
-                className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
                 placeholder="Enter Dosage"
               />
             </div>
 
             <div className="flex space-x-4">
               <div className="flex-1">
-                <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-                  Starting Date <span className="text-red-500">*</span>
+                <label className="block text-sm font-meduim text-gray-700 mb-1">
+                  Starting Date <span className="text-red-600">*</span>
                 </label>
                 <DatePicker
                   selected={formData.startDate}
@@ -232,12 +242,12 @@ const MedicationAdd = () => {
                   minDate={new Date()}
                   required
                   placeholderText="Starting Date"
-                  className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
                 />
               </div>
-              <div className="flex-1">
-                <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-                  Ending Date <span className="text-red-500">*</span>
+              <div className="flex-2">
+                <label className="block text-sm font-meduim text-gray-700 mb-1">
+                  Ending Date <span className="text-red-600">*</span>
                 </label>
                 <DatePicker
                   selected={formData.endDate}
@@ -245,18 +255,18 @@ const MedicationAdd = () => {
                   minDate={formData.startDate}
                   required
                   placeholderText="Ending Date"
-                  className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
                 />
               </div>
             </div>
 
             {dateError && (
-              <div className="text-red-500 text-sm text-left">{dateError}</div>
+              <div className="text-sm text-red-600">{dateError}</div>
             )}
 
             <div>
-              <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-                Administration Time <span className="text-red-500">*</span>
+              <label className="block text-sm font-meduim text-gray-700 mb-1">
+                Administration Time <span className="text-red-600">*</span>
               </label>
               <input
                 type="time"
@@ -264,27 +274,56 @@ const MedicationAdd = () => {
                 value={formData.time}
                 onChange={handleChange}
                 required
-                className="block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
               />
             </div>
+          </div>
 
-            <div className="flex justify-between space-x-4 w-full">
-              <button
-                type="button"
-                onClick={resetForm}
-                className="w-1/2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="w-1/2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
-              >
-                Submit
-              </button>
-            </div>
-          </form>
-        </div>
+          <div className="flex justify-center gap-4 mt-6">
+            <button
+              type="button"
+              onClick={resetForm}
+              className="w-32 bg-blue-600 text-white rounded-lg py-2 hover:bg-blue-700 transition text-sm font-medium uppercase tracking-wider"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={`w-32 bg-green-600 text-white rounded-lg py-2 hover:bg-green-700 transition text-sm font-medium uppercase tracking-wider flex items-center justify-center ${
+                submitLoading ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              disabled={submitLoading}
+            >
+              {submitLoading ? (
+                <>
+                  <svg
+                    className="animate-spin h-5 w-5 mr-2 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Saving...
+                </>
+              ) : (
+                "Submit"
+              )}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

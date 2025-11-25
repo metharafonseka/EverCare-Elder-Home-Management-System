@@ -1,6 +1,6 @@
-//frontend/src/pages/ManageAssignments.jsx
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 const ManageAssignments = () => {
   const [caregivers, setCaregivers] = useState([]);
@@ -12,6 +12,7 @@ const ManageAssignments = () => {
   const [success, setSuccess] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -105,264 +106,92 @@ const ManageAssignments = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-100 via-blue-50 to-indigo-100 p-6 flex items-center justify-center">
-      <div className="max-w-6xl w-full mx-auto">
-        {/* Title */}
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-8 text-center tracking-tight">
-          Manage Caregiver Assignments
-        </h2>
-
-        {/* Alerts */}
-        {error && (
-          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg shadow-md transition-all duration-300 ease-in-out">
-            <div className="flex items-center">
-              <svg
-                className="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <span>{error}</span>
-            </div>
+    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="bg-white rounded-xl shadow-lg p-8 border border-green-100">
+          <div className="mb-6">
+            <h2 className="text-3xl font-bold text-green-800">Admin Caregiver Assignment Dashboard</h2>
+            <p className="mt-2 text-sm text-green-600">Manage and review all caregiver assignments</p>
           </div>
-        )}
-        {success && (
-          <div className="fixed top-4 right-4 z-50 flex items-center bg-green-600 text-white p-4 rounded-lg shadow-lg max-w-sm transform transition-all duration-500 ease-in-out animate-slide-in">
-            <svg
-              className="w-6 h-6 mr-3"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-            <span className="text-sm font-medium">{success}</span>
-            <button
-              onClick={() => setSuccess('')}
-              className="ml-4 text-white hover:text-gray-200 focus:outline-none transition-colors duration-200"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        )}
 
-        {/* Assignments Table */}
-        <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 transform transition-all duration-300 hover:shadow-2xl">
-          {/* Shift Filter */}
-          <div className="flex justify-start items-center mb-6">
-            <div className="flex items-center space-x-3">
-              <label className="text-sm font-semibold text-gray-700 tracking-wide flex items-center">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8 gap-6">
+            <div className="flex gap-4">
+              <button
+                onClick={() => navigate("/assignCaregiver")}
+                className="bg-yellow-500 text-white px-6 py-3 rounded-lg hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-green-500 transition-all text-sm font-medium flex items-center"
+              >
                 <svg
-                  className="w-5 h-5 mr-2 text-teal-600"
+                  className="w-5 h-5 mr-2"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth="2"
-                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                    d="M12 4v16m8-8H4"
                   />
                 </svg>
-                Filter by Shift:
-              </label>
-              <div className="relative">
-                <select
-                  value={shiftFilter}
-                  onChange={handleShiftFilterChange}
-                  className="appearance-none w-48 bg-gray-50 border border-gray-200 text-gray-700 py-2 px-4 pr-8 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 hover:border-teal-400"
-                >
-                  <option value="All">All Shifts</option>
-                  <option value="Morning">Morning</option>
-                  <option value="Afternoon">Afternoon</option>
-                  <option value="Night">Night</option>
-                </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
-                  <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
-                  </svg>
-                </div>
-              </div>
+                Assign Caregiver
+              </button>
+            </div>
+            <div className="w-full lg:w-1/3">
+              <select
+                value={shiftFilter}
+                onChange={handleShiftFilterChange}
+                className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              >
+                <option value="All">All Shifts</option>
+                <option value="Morning">Morning</option>
+                <option value="Afternoon">Afternoon</option>
+                <option value="Night">Night</option>
+              </select>
             </div>
           </div>
 
-          {/* Table */}
-          <div className="max-h-[500px] overflow-y-auto rounded-lg shadow-inner bg-gray-50">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-teal-600 text-white sticky top-0 z-10">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
-                    <div className="flex items-center">
-                      <svg
-                        className="w-4 h-4 mr-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M5 13l4 4L19 7"
-                        />
-                      </svg>
-                      ID
-                    </div>
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
-                    <div className="flex items-center">
-                      <svg
-                        className="w-4 h-4 mr-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                        />
-                      </svg>
-                      Resident ID
-                    </div>
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
-                    <div className="flex items-center">
-                      <svg
-                        className="w-4 h-4 mr-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                        />
-                      </svg>
-                      Caregiver ID
-                    </div>
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
-                    <div className="flex items-center">
-                      <svg
-                        className="w-4 h-4 mr-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                      Date
-                    </div>
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
-                    <div className="flex items-center">
-                      <svg
-                        className="w-4 h-4 mr-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
-                      </svg>
-                      Shift
-                    </div>
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
-                    <div className="flex items-center">
-                      <svg
-                        className="w-4 h-4 mr-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                      Actions
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredAssignments.map((assignment, index) => (
-                  <tr
-                    key={assignment._id}
-                    className={`transition-all duration-300 ${
-                      index % 2 === 0 ? 'bg-white' : 'bg-gray-50'
-                    } hover:bg-teal-50 hover:shadow-md animate-fade-in`}
-                  >
-                    {editingId === assignment._id ? (
-                      <>
-                        <td className="px-4 py-4 text-sm text-gray-900">{assignment.id}</td>
-                        <td className="px-4 py-4">
-                          <div className="relative">
+          {error && (
+            <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded-lg">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded-lg">
+              {success}
+            </div>
+          )}
+
+          {filteredAssignments.length === 0 ? (
+            <div className="text-center text-gray-500 text-sm p-6">
+              No assignments found.
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-green-100">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="bg-green-600 text-white text-xs uppercase tracking-wider">
+                    <th className="p-4 font-semibold">ID</th>
+                    <th className="p-4 font-semibold">Resident ID</th>
+                    <th className="p-4 font-semibold">Caregiver ID</th>
+                    <th className="p-4 font-semibold">Date</th>
+                    <th className="p-4 font-semibold">Shift</th>
+                    <th className="p-4 font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAssignments.map((assignment) => (
+                    <tr
+                      key={assignment._id}
+                      className="hover:bg-green-50 border-b border-green-100 transition-colors text-sm text-gray-700"
+                    >
+                      {editingId === assignment._id ? (
+                        <>
+                          <td className="p-4 border border-green-200">{assignment.id}</td>
+                          <td className="p-4 border border-green-200">
                             <select
                               value={editData.residentId}
                               onChange={(e) => setEditData({ ...editData, residentId: e.target.value })}
-                              className="w-full p-2 pl-8 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200 appearance-none text-gray-700"
+                              className="w-full border rounded p-2 text-sm"
                             >
                               <option value="">Select Resident</option>
                               {residents.map((resident) => (
@@ -371,28 +200,12 @@ const ManageAssignments = () => {
                                 </option>
                               ))}
                             </select>
-                            <svg
-                              className="absolute left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                              />
-                            </svg>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4">
-                          <div className="relative">
+                          </td>
+                          <td className="p-4 border border-green-200">
                             <select
                               value={editData.caregiverId}
                               onChange={(e) => setEditData({ ...editData, caregiverId: e.target.value })}
-                              className="w-full p-2 pl-8 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200 appearance-none text-gray-700"
+                              className="w-full border rounded p-2 text-sm"
                             >
                               <option value="">Select Caregiver</option>
                               {caregivers.map((caregiver) => (
@@ -401,205 +214,77 @@ const ManageAssignments = () => {
                                 </option>
                               ))}
                             </select>
-                            <svg
-                              className="absolute left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                              />
-                            </svg>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4">
-                          <div className="relative">
+                          </td>
+                          <td className="p-4 border border-green-200">
                             <input
                               type="date"
                               value={editData.date}
                               onChange={(e) => setEditData({ ...editData, date: e.target.value })}
-                              className="w-full p-2 pl-8 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200 text-gray-700"
+                              className="w-full border rounded p-2 text-sm"
                             />
-                            <svg
-                              className="absolute left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                              />
-                            </svg>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4">
-                          <div className="relative">
+                          </td>
+                          <td className="p-4 border border-green-200">
                             <select
                               value={editData.shift}
                               onChange={(e) => setEditData({ ...editData, shift: e.target.value })}
-                              className="w-full p-2 pl-8 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200 appearance-none text-gray-700"
+                              className="w-full border rounded p-2 text-sm"
                             >
                               <option value="">Select Shift</option>
                               <option value="Morning">Morning</option>
                               <option value="Afternoon">Afternoon</option>
                               <option value="Night">Night</option>
                             </select>
-                            <svg
-                              className="absolute left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 flex gap-2">
-                          <button
-                            onClick={handleUpdate}
-                            className="bg-teal-600 text-white px-3 py-1 rounded-lg hover:bg-teal-700 focus:ring-2 focus:ring-teal-300 transition-all duration-200 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:-translate-y-1"
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M5 13l4 4L19 7"
-                              />
-                            </svg>
-                            Save
-                          </button>
-                          <button
-                            onClick={() => setEditingId(null)}
-                            className="bg-gray-500 text-white px-3 py-1 rounded-lg hover:bg-gray-600 focus:ring-2 focus:ring-gray-300 transition-all duration-200 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:-translate-y-1"
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M6 18L18 6M6 6l12 12"
-                              />
-                            </svg>
-                            Cancel
-                          </button>
-                        </td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="px-4 py-4 text-sm text-gray-900">{assignment.id}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{assignment.residentId}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{assignment.caregiverId}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{assignment.date}</td>
-                        <td className="px-4 py-4 text-sm text-gray-900">{assignment.shift}</td>
-                        <td className="px-4 py-4 flex gap-2">
-                          <button
-                            onClick={() => handleEdit(assignment)}
-                            className="bg-teal-600 text-white px-3 py-1 rounded-lg hover:bg-teal-700 focus:ring-2 focus:ring-teal-300 transition-all duration-200 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:-translate-y-1"
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8a2 2 0 01-2-2v-2.414a2 2 0 01.586-1.414l6.828-6.828z"
-                              />
-                            </svg>
-                            Edit
-                          </button>
-                          <button
-                            onClick={() => handleDelete(assignment._id)}
-                            className="bg-red-600 text-white px-3 py-1 rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-red-300 transition-all duration-200 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:-translate-y-1"
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5-4h4a1 1 0 011 1v1H9V4a1 1 0 011-1z"
-                              />
-                            </svg>
-                            Delete
-                          </button>
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                          </td>
+                          <td className="p-4 border border-green-200">
+                            <div className="flex space-x-3">
+                              <button
+                                onClick={handleUpdate}
+                                className="px-4 py-2 rounded-lg text-white font-medium shadow-md transition-all duration-200 bg-blue-500 hover:bg-blue-600 hover:scale-105"
+                              >
+                                Save
+                              </button>
+                              <button
+                                onClick={() => setEditingId(null)}
+                                className="px-4 py-2 rounded-lg text-white font-medium shadow-md transition-all duration-200 bg-gray-500 hover:bg-gray-600 hover:scale-105"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="p-4 border border-green-200">{assignment.id}</td>
+                          <td className="p-4 border border-green-200">{assignment.residentId}</td>
+                          <td className="p-4 border border-green-200">{assignment.caregiverId}</td>
+                          <td className="p-4 border border-green-200">{assignment.date}</td>
+                          <td className="p-4 border border-green-200">{assignment.shift}</td>
+                          <td className="p-4 border border-green-200">
+                            <div className="flex space-x-3">
+                              <button
+                                onClick={() => handleEdit(assignment)}
+                                className="px-4 py-2 rounded-lg text-white font-medium shadow-md transition-all duration-200 bg-blue-500 hover:bg-blue-600 hover:scale-105"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                onClick={() => handleDelete(assignment._id)}
+                                className="px-4 py-2 rounded-lg text-white font-medium shadow-md transition-all duration-200 bg-red-500 hover:bg-red-600 hover:scale-105"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Custom Animation Styles */}
-      <style jsx>{`
-        @keyframes slideIn {
-          from {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-slide-in {
-          animation: slideIn 0.5s ease-out forwards;
-        }
-        .animate-fade-in {
-          animation: fadeIn 0.5s ease-out forwards;
-        }
-      `}</style>
     </div>
   );
 };

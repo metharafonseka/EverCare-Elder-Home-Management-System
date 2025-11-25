@@ -93,52 +93,52 @@ function MedicalRecordsViewCaregiver() {
   if (error) return <p className="text-center text-red-600 font-semibold">Error: {error}</p>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-blue-200 to-blue-300 flex items-center justify-center p-6">
-      <div className="bg-white p-8 rounded-xl shadow-2xl w-full max-w-4xl transform transition-all">
-        <h2 className="text-2xl font-extrabold mb-8 text-center text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-800">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
+        <h2 className="text-2xl font-semibold mb-8 text-center text-green-800">
           Medical Records
         </h2>
 
         {medicalRecords.length === 0 ? (
-          <p className="text-center text-blue-500 text-lg">No medical records found for assigned residents.</p>
+          <p className="text-center text-gray-500 text-lg">No medical records found for assigned residents.</p>
         ) : (
           <div className="space-y-8">
             {medicalRecords.map((record) => (
               <div
                 key={record.recordId}
-                className="p-6 border border-blue-200 rounded-xl shadow-md bg-gradient-to-r from-blue-50 to-blue-100 hover:shadow-lg transition-shadow"
+                className="p-6 border border-gray-200 rounded-lg shadow-sm bg-gradient-to-r from-green-50 to-green-100 hover:shadow-md transition-shadow"
               >
-                <h3 className="text-xl font-semibold mb-3 text-blue-700">
+                <h3 className="text-lg font-semibold mb-3 text-green-700">
                   Resident ID: {record.residentId} 
                   <br />
                    Record ID: {record.recordId}
                 </h3>
-                <div className="text-gray-800">
-                  <div><strong className="text-blue-600">Date Created:</strong></div>
+                <div className="text-gray-800 mb-3">
+                  <div><strong className="text-gray-600">Date Created:</strong></div>
                   <div className="ml-4">{formatDate(record.dateCreated)}</div>
                 </div>
-                <div className="text-gray-800">
-                  <div><strong className="text-blue-600">Diagnosis:</strong></div>
+                <div className="text-gray-800 mb-3">
+                  <div><strong className="text-gray-600">Diagnosis:</strong></div>
                   <div className="ml-4">{formatWithLineBreaks(record.diagnosis)}</div>
                 </div>
-                <div className="text-gray-800">
-                  <div><strong className="text-blue-600">Allergies:</strong></div>
+                <div className="text-gray-800 mb-3">
+                  <div><strong className="text-gray-600">Allergies:</strong></div>
                   <div className="ml-4">{formatWithLineBreaks(record.allergies)}</div>
                 </div>
-                <div className="text-gray-800">
-                  <div><strong className="text-blue-600">Treatment Plan:</strong></div>
+                <div className="text-gray-800 mb-3">
+                  <div><strong className="text-gray-600">Treatment Plan:</strong></div>
                   <div className="ml-4">{record.treatmentPlan || 'N/A'}</div>
                 </div>
-                <div className="text-gray-800">
-                  <div><strong className="text-blue-600">Doctor:</strong></div>
+                <div className="text-gray-800 mb-3">
+                  <div><strong className="text-gray-600">Doctor:</strong></div>
                   <div className="ml-4">{record.doctor || 'N/A'}</div>
                 </div>
-                <div className="text-gray-800">
-                  <div><strong className="text-blue-600">Past Medical History:</strong></div>
+                <div className="text-gray-800 mb-3">
+                  <div><strong className="text-gray-600">Past Medical History:</strong></div>
                   <div className="ml-4">{record.pastMedicalHistory || 'N/A'}</div>
                 </div>
-                <div className="text-gray-800">
-                  <div><strong className="text-blue-600">Additional Notes:</strong></div>
+                <div className="text-gray-800 mb-3">
+                  <div><strong className="text-gray-600">Additional Notes:</strong></div>
                   <div className="ml-4">{record.additionalNotes || 'N/A'}</div>
                 </div>
               </div>

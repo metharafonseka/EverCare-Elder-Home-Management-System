@@ -13,9 +13,33 @@ const AddCaregiver = () => {
   const [success, setSuccess] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validatePhone = (phone) => /^\d{10}$/.test(phone);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    let valid = true;
+
+    if (!validateEmail(email)) {
+      setEmailError('Please enter a valid email address.');
+      valid = false;
+    } else {
+      setEmailError('');
+    }
+
+    if (!validatePhone(phone)) {
+      setPhoneError('Phone number must be exactly 10 digits.');
+      valid = false;
+    } else {
+      setPhoneError('');
+    }
+
+    if (!valid) return;
+
     try {
       await axios.post('http://localhost:5000/api/caregivers', {
         name,
@@ -53,110 +77,152 @@ const AddCaregiver = () => {
   }, [showError]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-teal-50 to-blue-50 flex items-center justify-center p-6">
-      <div className="absolute top-6 w-full max-w-3xl px-6">
+    <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8 flex justify-center items-center">
+      <div className="bg-white rounded-lg shadow-md p-8 w-full max-w-3xl border border-gray-200">
+        <h2 className="text-2xl font-semibold text-gray-800 text-center mb-6 border-b pb-2">
+          ADD CAREGIVER FORM
+        </h2>
+
         {error && showError && (
-          <div className="bg-red-100 text-red-600 text-sm font-medium px-6 py-3 rounded-lg shadow-lg flex items-center justify-between mb-6">
-            <span>{error}</span>
-            <button onClick={() => setShowError(false)} className="text-blue-600 font-bold text-lg">✕</button>
+          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 mb-4 rounded">
+            {error}
           </div>
         )}
         {success && showSuccess && (
-          <div className="bg-green-100 text-green-600 text-sm font-medium px-6 py-3 rounded-lg shadow-lg flex items-center justify-between mb-6">
-            <span className="flex items-center">
-              <span className="mr-2 text-green-600">✔</span> {success}
-            </span>
-            <button onClick={() => setShowSuccess(false)} className="text-blue-600 font-bold text-lg">✕</button>
+          <div className="bg-green-50 border-l-4 border-green-500 text-green-700 p-3 mb-4 rounded">
+            {success}
           </div>
         )}
-      </div>
-      <form onSubmit={handleSubmit} className="bg-white shadow-xl rounded-xl p-8 w-full max-w-3xl mt-20">
-        <h2 className="text-3xl font-semibold text-gray-900 mb-8 text-center">Add Caregiver</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
-            <div className="mb-6">
-              <label className="block text-gray-600 text-sm font-medium mb-2">Name</label>
-              <input 
-                type="text" 
-                value={name} 
-                onChange={(e) => setName(e.target.value)} 
-                required 
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 transition duration-200"
+
+        <div className="mb-6">
+          <h3 className="text-lg font-medium text-gray-700 mb-3">CAREGIVER INFORMATION</h3>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-1">
+                Full Name *
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                placeholder="Enter Full Name"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
-            <div className="mb-6">
-              <label className="block text-gray-600 text-sm font-medium mb-2">Email</label>
-              <input 
-                type="email" 
-                value={email} 
-                onChange={(e) => setEmail(e.target.value)} 
-                required 
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 transition duration-200"
+
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-1">
+                Email *
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="Enter Email"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
+              {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
             </div>
-            <div className="mb-6">
-              <label className="block text-gray-600 text-sm font-medium mb-2">Phone Number</label>
-              <input 
-                type="tel" 
-                value={phone} 
-                onChange={(e) => setPhone(e.target.value)} 
-                required 
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 transition duration-200"
+
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-1">
+                Phone Number *
+              </label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                required
+                placeholder="Enter Phone No (10 digits)"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
+              {phoneError && <p className="text-red-500 text-xs mt-1">{phoneError}</p>}
             </div>
-          </div>
-          <div>
-            <div className="mb-6">
-              <label className="block text-gray-600 text-sm font-medium mb-2">Gender</label>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-1">
+                Gender *
+              </label>
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value)}
                 required
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 transition duration-200"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
               >
                 <option value="" disabled>Select Gender</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
               </select>
             </div>
-            <div className="mb-6">
-              <label className="block text-gray-600 text-sm font-medium mb-2">Age</label>
-              <input 
-                type="number" 
-                value={age} 
-                onChange={(e) => setAge(e.target.value)} 
-                required 
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 transition duration-200"
+
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-1">
+                Age *
+              </label>
+              <input
+                type="number"
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
+                required
+                placeholder="Enter Age"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
-            <div className="mb-6">
-              <label className="block text-gray-600 text-sm font-medium mb-2">Arrival Date</label>
-              <input 
-                type="date" 
-                value={arrivalDate} 
-                onChange={(e) => setArrivalDate(e.target.value)} 
-                required 
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 transition duration-200"
+
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-1">
+                Arrival Date *
+              </label>
+              <input
+                type="date"
+                value={arrivalDate}
+                onChange={(e) => setArrivalDate(e.target.value)}
+                required
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-600 mb-1">
+                Address *
+              </label>
+              <textarea
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                required
+                placeholder="Enter Address"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 resize-y"
+              ></textarea>
             </div>
           </div>
         </div>
-        <div className="mb-8">
-          <label className="block text-gray-600 text-sm font-medium mb-2">Address</label>
-          <textarea 
-            value={address} 
-            onChange={(e) => setAddress(e.target.value)} 
-            required 
-            className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 transition duration-200 resize-y"
-          ></textarea>
+
+        <div className="flex justify-end space-x-3">
+          <button
+            type="button"
+            onClick={() => {
+              setName('');
+              setEmail('');
+              setPhone('');
+              setAddress('');
+              setGender('');
+              setAge('');
+              setArrivalDate('');
+            }}
+            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400"
+          >
+            CANCEL
+          </button>
+          <button
+            onClick={handleSubmit}
+            className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            ADD CAREGIVER
+          </button>
         </div>
-        <button 
-          type="submit" 
-          className="w-full bg-teal-500 text-white py-3 px-6 rounded-lg hover:bg-teal-600 transition duration-300 font-medium shadow-md"
-        >
-          Add Caregiver
-        </button>
-      </form>
+      </div>
     </div>
   );
 };

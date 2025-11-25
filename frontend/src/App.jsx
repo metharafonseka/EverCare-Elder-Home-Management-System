@@ -3,6 +3,8 @@ import LoginFamilyPage from './pages/LoginFamilyPage';
 import LoginCaregiverPage from './pages/LoginCaregiverPage';
 import LoginOwnerPage from './pages/LoginOwnerPage';
 import ChooseUserPage from './pages/ChooseUserPage';
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 import AddResident from "./pages/Resident/AddResident";
 import ResidentList from "./pages/ResidentList";
@@ -11,13 +13,14 @@ import VisitRequest from "./pages/visit/VisitRequest";
 import AdminVisit from "./pages/visit/AdminVisitView";
 import EditResident from "./pages/Resident/EditResident";
 import FamilyVisitView from "./pages/visit/FamilyVisitView";
-import DeactivatedResidentList from "./pages/Resident/DeactivatedResidentList";
+import DeactivatedResidents from "./pages/Resident/DeactivatedResidents.jsx"
 
 import Financial from "../src/pages/financial";
 import NonFinancial from "../src/pages/nonFinancial";  
 import AdminNonFinancial from "../src/pages/adminViewNonfinancial";
 import TotalFinancial from "../src/pages/totalFinancialContribution.jsx";
-import MedicalRecordAdd from "./Pages/MedicalRecordAdd";
+
+import MedicalRecordAdd from "./pages/MedicalRecordAdd";
 import MedicalRecordEdit from "./pages/MedicalRecordEdit";
 import MedicationAdd from "./pages/MedicationAdd"
 import MedicalRecordViewAdmin from "./pages/MedicalRecordViewAdmin"
@@ -28,22 +31,36 @@ import MedicalRecordViewFamily from './pages/MedicalRecordViewFamily';
 import MedicationViewFamily from './pages/MedicationViewFamily';
 import MedicalRecordViewCaregiver from './pages/MedicalRecordViewCaregiver';
 import MedicationViewCaregiver from './pages/MedicationViewCaregiver';
+
 import NonFinancialUpdation from "../src/pages/nonFinancialUpdatation.jsx";
-import MainContribution from "../src/pages/contributeMainPage.jsx";  
+import MainContribution from "../src/pages/contributeMainPage.jsx"; 
+
 import AddCaregiver from './pages/AddCaregiver';
 import DeleteCaregiver from './pages/DeleteCaregiver';
 import AssignCaregiver from './pages/AssignCaregiver';
 import ManageAssignments from './pages/ManageAssignments';
-import ViewAssignmentTable from './pages/ViewAssignmentTable'; // Updated import
+import ViewAssignmentTable from './pages/ViewAssignmentTable';
+
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import AdminDashboard from './components/AdminDashboard';
 import CaregiverProtecedRoute from './components/CaregiverProtectedRoute';
 import CaregiverLayout from './components/CaregiverLayout';
+import AdminViewNonFinancial from '../src/pages/adminViewNonfinancial';
+import FamilyLayout from './components/FamilyLayout.jsx';
+import ProtectedRouteFamily from './components/ProtectedRouteFamily';
+
+import { useParams } from 'react-router-dom'; // Add useParams for EditEventPage
+import EventCRUD from './pages/EventCRUD'; // Event CRUD page import
+import ViewEvents from './pages/ViewEvents.jsx';
+import EventReport from './pages/EventReport';
+
+import AssignCaregiverEvent from './pages/AssignCaregiverEvent';
+import ManageEventAssignments from './pages/ManageEventAssignments';
 
 
 
-DeactivatedResidentList
+
 function App() {
   return (
     <Router>
@@ -52,6 +69,8 @@ function App() {
         <Route path="/familyLogin" element={<LoginFamilyPage />} />
         <Route path="/caregiverLogin" element={<LoginCaregiverPage />} />
         <Route path="/ownerLogin" element={<LoginOwnerPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
 
         <Route path="/addResident" element={<AddResident />} />
         <Route path="/residentList" element={<ResidentList />} />
@@ -59,7 +78,7 @@ function App() {
         <Route path="/visit-request" element={<VisitRequest />} />
         <Route path="/adminvisit" element={< AdminVisit />} />
         <Route path="/familyVisit" element={< FamilyVisitView />} />
-        <Route path="/deactivated-residents" element={< DeactivatedResidentList />} />
+        <Route path="/deactivated-residents" element={<DeactivatedResidents />} />
         <Route path="/editResident/:residentId" element={<EditResident />} />
 
 
@@ -71,7 +90,7 @@ function App() {
         <Route path="/nonFinUpdate/:id" element={<NonFinancialUpdation/>} /> {/* Added dynamic route */}
         <Route path="/mainContributionPage" element={<MainContribution/>} />
 
-     <Route path="/medicalRecordAdd" element={<MedicalRecordAdd/>}/>
+        <Route path="/medicalRecordAdd" element={<MedicalRecordAdd/>}/>
         <Route path="/medicationAdd" element={<MedicationAdd/>}/>
         <Route path="/medicalRecordViewAdmin" element={<MedicalRecordViewAdmin/>}/>
         <Route path="/medicationViewAdmin" element={<MedicationViewAdmin/>}/>
@@ -89,6 +108,13 @@ function App() {
         <Route path="/ManageAssignments" element={<ManageAssignments />} />
         <Route path="/ViewAssignmentTable" element={<ViewAssignmentTable />} />
         <Route path="/AdminDashboard" element={<AdminDashboard />} />
+
+        <Route path="/EventCRUD" element={<EventCRUD />} />
+        <Route path="/ViewEvents" element={<ViewEvents />} />
+        <Route path="/EventReport" element={<EventReport />} />
+
+        <Route path="/AssignCaregiverEvent" element={<AssignCaregiverEvent/>} />
+        <Route path="/ManageEventAssignments" element={<ManageEventAssignments />} />  
         
         <Route
           path="/admin"
@@ -107,6 +133,14 @@ function App() {
           <Route path="/admin/medical-records" element={<ProtectedRoute> <MedicalRecordViewAdmin/></ProtectedRoute>}></Route>
           <Route path="/admin/medical-record-history" element={<ProtectedRoute> <MedicalRecordHistory/></ProtectedRoute>}></Route>
           <Route path="/admin/medications" element={<ProtectedRoute> <MedicationViewAdmin/></ProtectedRoute>}></Route>
+          
+          <Route path="/admin/non-financial-contributions" element={<ProtectedRoute> <AdminViewNonFinancial/></ProtectedRoute>}></Route>
+          <Route path="/admin/addResident" element={<ProtectedRoute> <AddResident/></ProtectedRoute>}></Route>
+          <Route path="/admin/resident-list" element={<ProtectedRoute> <ResidentList/></ProtectedRoute>}></Route>
+          <Route path="/admin/visit-requests" element={<ProtectedRoute> <AdminVisit/></ProtectedRoute>}></Route>
+          <Route path="/admin/manage-events" element={<ProtectedRoute> <EventCRUD/></ProtectedRoute>}></Route>
+          <Route path="/admin/assignCaregiverEvent" element={<ProtectedRoute> <AssignCaregiverEvent/></ProtectedRoute>}></Route>
+          <Route path="/admin/ManageEventAssignments" element={<ProtectedRoute> <ManageEventAssignments/></ProtectedRoute>}></Route>
 
           {/* Add more admin routes here */}
         </Route>
@@ -124,6 +158,24 @@ function App() {
         <Route path="/caregiver/medical-records" element={<MedicalRecordViewCaregiver />} />
         <Route path="/caregiver/medications" element={<MedicationViewCaregiver/>} />
       </Route>
+
+      <Route
+        path="/family"
+        element={
+          <ProtectedRouteFamily>
+            <FamilyLayout/>
+          </ProtectedRouteFamily>
+        }
+      >
+        <Route path="/family/resident-medical-record" element={<MedicalRecordViewFamily/>} />
+        <Route path="/family/resident-medications" element={<MedicationViewFamily />} />
+        <Route path="/family/visit-list" element={<FamilyVisitView />} />
+        <Route path="/family/request-visit" element={<VisitRequest />} />
+        <Route path="/family/profile" element={<ResidentDetails />} />
+        <Route path="/family/ViewEvents" element={<ViewEvents />} />
+
+      </Route>
+
         <Route path="/" element={<ChooseUserPage />} />
       </Routes>
     </Router>

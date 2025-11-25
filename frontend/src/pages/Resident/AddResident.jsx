@@ -21,8 +21,9 @@ const AddResident = () => {
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState(""); // Renamed for consistency
 
-  // Client-side form validation
   const validateForm = () => {
     const newErrors = {};
     if (!formData.fullName.trim()) newErrors.fullName = "Full Name is required";
@@ -30,13 +31,13 @@ const AddResident = () => {
     else {
       const dob = new Date(formData.dob);
       const today = new Date();
-      let age = today.getFullYear() - dob.getFullYear(); 
+      let age = today.getFullYear() - dob.getFullYear();
       const monthDiff = today.getMonth() - dob.getMonth();
       if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
-        age--; 
+        age--;
       }
-      if (age < 18) newErrors.dob = "Resident must be at least 18 years old";
-  }
+      if (age < 60) newErrors.dob = "Resident must be at least 60 years old";
+    }
     if (!formData.gender) newErrors.gender = "Gender is required";
     if (!formData.phoneNumber.trim()) {
       newErrors.phoneNumber = "Phone Number is required";
@@ -74,7 +75,7 @@ const AddResident = () => {
       setFormData({ ...formData, photo: e.target.files[0] });
     } else {
       setFormData({ ...formData, [e.target.name]: e.target.value });
-      setErrors({ ...errors, [e.target.name]: "" });
+      setErrors({ ...errors, [e.target.name]: "" }); // Clear field-specific error on change
     }
   };
 
@@ -93,61 +94,102 @@ const AddResident = () => {
       const response = await axios.post("http://localhost:5000/api/residents", formDataToSend, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      alert("Resident added successfully!");
-      navigate("/residentList");
+      setSuccessMessage("Resident added successfully!");
+      setErrorMessage(""); // Clear any previous error
+      setTimeout(() => {
+        setSuccessMessage("");
+        navigate("/admin/resident-list");
+      }, 3000);
     } catch (error) {
       console.error("Error adding resident:", error);
-      if (error.response && error.response.data.errors) {
-        const backendErrors = {};
-        error.response.data.errors.forEach((err) => {
-          backendErrors[err.param] = err.msg;
-        });
-        setErrors(backendErrors);
+      if (error.response) {
+        if (error.response.data.errors) {
+          // Handle validation errors (e.g., room/bed number, age)
+          const backendErrors = {};
+          error.response.data.errors.forEach((err) => {
+            backendErrors[err.param] = err.msg;
+          });
+          setErrors((prevErrors) => ({ ...prevErrors, ...backendErrors }));
+          setErrorMessage("Validation failed. Please check the form details.");
+        } else if (error.response.data.error) {
+          // Handle generic error (e.g., email already exists)
+          setErrorMessage(error.response.data.error);
+          if (error.response.data.error === "User with this email already exists") {
+            setErrors((prevErrors) => ({
+              ...prevErrors,
+              familyContactEmail: error.response.data.error,
+            }));
+          }
+        } else {
+          setErrorMessage("Failed to add resident. Please try again.");
+        }
       } else {
-        alert("Failed to add resident. Please check the details and try again.");
+        setErrorMessage("Network error. Please try again.");
       }
+      setTimeout(() => setErrorMessage(""), 3000);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-      <div className="min-h-screen bg-blue-50 flex items-center justify-center py-10">
-        <div className="max-w-5xl w-full mx-auto bg-blue-100 p-8 rounded-lg shadow-md">
-          <h2 className="text-2xl font-bold text-gray-800 mb-8 text-center uppercase">
-            Add New Resident
-          </h2>
-          <form
-            onSubmit={handleSubmit}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-          >
-            {/* Resident Details (Left Column) */}
-            <div className="bg-white p-6 rounded-lg shadow-sm">
-              <h3 className="text-lg font-semibold text-gray-700 mb-4">
-                Resident Details
-              </h3>
-              <div className="space-y-4">
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6">
+      <div className="bg-white p-6 border border-green-200 w-full max-w-3xl rounded-xl shadow-lg">
+        <h2 className="text-xl font-bold mb-6 text-center text-navy-800 uppercase tracking-widest border-b border-gray-400 pb-2">
+          Add New Resident
+        </h2>
+
+        {/* Notifications */}
+        {successMessage && (
+          <div className="bg-green-200 text-green-700 p-4 rounded-lg mb-6 flex items-center">
+            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+            </svg>
+            {successMessage}
+          </div>
+        )}
+        {errorMessage && (
+          <div className="bg-red-200 text-red-700 p-4 rounded-lg mb-6 flex items-center">
+            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            {errorMessage}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="border-b border-gray-400 pb-4">
+            <h3 className="text-base font-semibold text-green-800 mb-3 uppercase tracking-wide">
+              Resident Details
+            </h3>
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="fullName"
+                  className="block text-sm font-medium text-gray-800 mb-1"
+                >
+                  Full Name <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="fullName"
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  required
+                  className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                  placeholder="Enter Full Name"
+                />
+                {errors.fullName && (
+                  <p className="text-sm text-red-600 mt-1">{errors.fullName}</p>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Full Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="fullName"
-                    value={formData.fullName}
-                    onChange={handleChange}
-                    required
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                      errors.fullName ? "border-red-500" : "border-gray-300"
-                    }`}
-                  />
-                  {errors.fullName && (
-                    <p className="text-red-500 text-xs mt-1">{errors.fullName}</p>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Date of Birth <span className="text-red-500">*</span>
+                  <label
+                    htmlFor="dob"
+                    className="block text-sm font-medium text-gray-800 mb-1"
+                  >
+                    Date of Birth <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="date"
@@ -155,39 +197,42 @@ const AddResident = () => {
                     value={formData.dob}
                     onChange={handleChange}
                     required
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                      errors.dob ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
                   />
                   {errors.dob && (
-                    <p className="text-red-500 text-xs mt-1">{errors.dob}</p>
+                    <p className="text-sm text-red-600 mt-1">{errors.dob}</p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Gender <span className="text-red-500">*</span>
+                  <label
+                    htmlFor="gender"
+                    className="block text-sm font-medium text-gray-800 mb-1"
+                  >
+                    Gender <span className="text-red-600">*</span>
                   </label>
                   <select
                     name="gender"
                     value={formData.gender}
                     onChange={handleChange}
                     required
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                      errors.gender ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
                   >
                     <option value="">Select Gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
-                    <option value="Other">Other</option>
                   </select>
                   {errors.gender && (
-                    <p className="text-red-500 text-xs mt-1">{errors.gender}</p>
+                    <p className="text-sm text-red-600 mt-1">{errors.gender}</p>
                   )}
                 </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Phone Number <span className="text-red-500">*</span>
+                  <label
+                    htmlFor="phoneNumber"
+                    className="block text-sm font-medium text-gray-800 mb-1"
+                  >
+                    Phone Number <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"
@@ -195,239 +240,255 @@ const AddResident = () => {
                     value={formData.phoneNumber}
                     onChange={handleChange}
                     required
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                      errors.phoneNumber ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                    placeholder="Enter Phone Number (10 digits)"
                   />
                   {errors.phoneNumber && (
-                    <p className="text-red-500 text-xs mt-1">{errors.phoneNumber}</p>
+                    <p className="text-sm text-red-600 mt-1">{errors.phoneNumber}</p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Address <span className="text-red-500">*</span>
+                  <label
+                    htmlFor="address"
+                    className="block text-sm font-medium text-gray-800 mb-1"
+                  >
+                    Address <span className="text-red-600">*</span>
                   </label>
                   <textarea
                     name="address"
                     value={formData.address}
                     onChange={handleChange}
                     required
-                    className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-y ${
-                      errors.address ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition resize-y"
+                    placeholder="Enter Address"
                     rows="3"
                   />
                   {errors.address && (
-                    <p className="text-red-500 text-xs mt-1">{errors.address}</p>
+                    <p className="text-sm text-red-600 mt-1">{errors.address}</p>
+                  )}
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="photo"
+                  className="block text-sm font-medium text-gray-800 mb-1"
+                >
+                  Photo
+                </label>
+                <input
+                  type="file"
+                  name="photo"
+                  accept="image/*"
+                  onChange={handleChange}
+                  className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="border-b border-gray-400 pb-4">
+            <h3 className="text-base font-semibold text-green-800 mb-3 uppercase tracking-wide">
+              Family Information
+            </h3>
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="familyContactName"
+                  className="block text-sm font-medium text-gray-800 mb-1"
+                >
+                  Family Contact Name <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="familyContactName"
+                  value={formData.familyContactName}
+                  onChange={handleChange}
+                  required
+                  className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                  placeholder="Enter Family Contact Name"
+                />
+                {errors.familyContactName && (
+                  <p className="text-sm text-red-600 mt-1">{errors.familyContactName}</p>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="familyContactPhone"
+                    className="block text-sm font-medium text-gray-800 mb-1"
+                  >
+                    Family Contact Phone <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="familyContactPhone"
+                    value={formData.familyContactPhone}
+                    onChange={handleChange}
+                    required
+                    className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                    placeholder="Enter Family Contact Phone (10 digits)"
+                  />
+                  {errors.familyContactPhone && (
+                    <p className="text-sm text-red-600 mt-1">{errors.familyContactPhone}</p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Photo
+                  <label
+                    htmlFor="relationshipToResident"
+                    className="block text-sm font-medium text-gray-800 mb-1"
+                  >
+                    Relationship to Resident <span className="text-red-600">*</span>
                   </label>
                   <input
-                    type="file"
-                    name="photo"
-                    accept="image/*"
+                    type="text"
+                    name="relationshipToResident"
+                    value={formData.relationshipToResident}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                    className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                    placeholder="Enter Relationship to Resident"
                   />
+                  {errors.relationshipToResident && (
+                    <p className="text-sm text-red-600 mt-1">{errors.relationshipToResident}</p>
+                  )}
                 </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="familyContactEmail"
+                  className="block text-sm font-medium text-gray-800 mb-1"
+                >
+                  Family Contact Email <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="email"
+                  name="familyContactEmail"
+                  value={formData.familyContactEmail}
+                  onChange={handleChange}
+                  required
+                  className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                  placeholder="Enter Family Contact Email"
+                />
+                {errors.familyContactEmail && (
+                  <p className="text-sm text-red-600 mt-1">{errors.familyContactEmail}</p>
+                )}
               </div>
             </div>
+          </div>
 
-            {/* Right Column: Family Information and Room & Admission Details */}
-            <div className="space-y-6">
-              {/* Family Information */}
-              <div className="bg-white p-6 rounded-lg shadow-sm">
-                <h3 className="text-lg font-semibold text-gray-700 mb-4">
-                  Family Information
-                </h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Family Contact Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="familyContactName"
-                      value={formData.familyContactName}
-                      onChange={handleChange}
-                      required
-                      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                        errors.familyContactName ? "border-red-500" : "border-gray-300"
-                      }`}
-                    />
-                    {errors.familyContactName && (
-                      <p className="text-red-500 text-xs mt-1">{errors.familyContactName}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Family Contact Phone <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="familyContactPhone"
-                      value={formData.familyContactPhone}
-                      onChange={handleChange}
-                      required
-                      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                        errors.familyContactPhone ? "border-red-500" : "border-gray-300"
-                      }`}
-                    />
-                    {errors.familyContactPhone && (
-                      <p className="text-red-500 text-xs mt-1">{errors.familyContactPhone}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Relationship to Resident <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="relationshipToResident"
-                      value={formData.relationshipToResident}
-                      onChange={handleChange}
-                      required
-                      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                        errors.relationshipToResident ? "border-red-500" : "border-gray-300"
-                      }`}
-                    />
-                    {errors.relationshipToResident && (
-                      <p className="text-red-500 text-xs mt-1">{errors.relationshipToResident}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Family Contact Email <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      name="familyContactEmail"
-                      value={formData.familyContactEmail}
-                      onChange={handleChange}
-                      required
-                      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                        errors.familyContactEmail ? "border-red-500" : "border-gray-300"
-                      }`}
-                    />
-                    {errors.familyContactEmail && (
-                      <p className="text-red-500 text-xs mt-1">{errors.familyContactEmail}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Room & Admission Details */}
-              <div className="bg-white p-6 rounded-lg shadow-sm">
-                <h3 className="text-lg font-semibold text-gray-700 mb-4">
-                  Room & Admission Details
-                </h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Room Number <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="roomNumber"
-                      value={formData.roomNumber}
-                      onChange={handleChange}
-                      required
-                      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                        errors.roomNumber ? "border-red-500" : "border-gray-300"
-                      }`}
-                    />
-                    {errors.roomNumber && (
-                      <p className="text-red-500 text-xs mt-1">{errors.roomNumber}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Bed Number <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="bedNumber"
-                      value={formData.bedNumber}
-                      onChange={handleChange}
-                      required
-                      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                        errors.bedNumber ? "border-red-500" : "border-gray-300"
-                      }`}
-                    />
-                    {errors.bedNumber && (
-                      <p className="text-red-500 text-xs mt-1">{errors.bedNumber}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Date of Admission <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="date"
-                      name="dateOfAdmission"
-                      value={formData.dateOfAdmission}
-                      onChange={handleChange}
-                      required
-                      className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                        errors.dateOfAdmission ? "border-red-500" : "border-gray-300"
-                      }`}
-                    />
-                    {errors.dateOfAdmission && (
-                      <p className="text-red-500 text-xs mt-1">{errors.dateOfAdmission}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="col-span-1 md:col-span-2 flex justify-end space-x-4 mt-6">
-              <button
-                type="button"
-                onClick={() => navigate("/resident-list")}
-                className="px-6 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150"
-                disabled={loading}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className={`px-6 py-2 bg-green-600 text-white font-medium rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition duration-150 flex items-center justify-center ${
-                  loading ? "opacity-50 cursor-not-allowed" : ""
-                }`}
-                disabled={loading}
-              >
-                {loading ? (
-                  <svg
-                    className="animate-spin h-5 w-5 mr-2 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
+          <div className="pb-4">
+            <h3 className="text-base font-semibold text-green-800 mb-3 uppercase tracking-wide">
+              Room & Admission Details
+            </h3>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="roomNumber"
+                    className="block text-sm font-medium text-gray-800 mb-1"
                   >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    ></path>
-                  </svg>
-                ) : null}
-                {loading ? "Saving..." : "Save Resident"}
-              </button>
+                    Room Number <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="roomNumber"
+                    value={formData.roomNumber}
+                    onChange={handleChange}
+                    required
+                    className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                    placeholder="Enter Room Number"
+                  />
+                  {errors.roomNumber && (
+                    <p className="text-sm text-red-600 mt-1">{errors.roomNumber}</p>
+                  )}
+                </div>
+                <div>
+                  <label
+                    htmlFor="bedNumber"
+                    className="block text-sm font-medium text-gray-800 mb-1"
+                  >
+                    Bed Number <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="bedNumber"
+                    value={formData.bedNumber}
+                    onChange={handleChange}
+                    required
+                    className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                    placeholder="Enter Bed Number"
+                  />
+                  {errors.bedNumber && (
+                    <p className="text-sm text-red-600 mt-1">{errors.bedNumber}</p>
+                  )}
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="dateOfAdmission"
+                  className="block text-sm font-medium text-gray-800 mb-1"
+                >
+                  Date of Admission <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="date"
+                  name="dateOfAdmission"
+                  value={formData.dateOfAdmission}
+                  onChange={handleChange}
+                  required
+                  className="w-full p-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                />
+                {errors.dateOfAdmission && (
+                  <p className="text-sm text-red-600 mt-1">{errors.dateOfAdmission}</p>
+                )}
+              </div>
             </div>
-          </form>
-        </div>
+          </div>
+
+          <div className="flex justify-center gap-4 mt-6">
+            <button
+              type="button"
+              onClick={() => navigate("/admin/resident-list")}
+              className="w-32 bg-blue-600 text-white rounded-lg py-2 hover:bg-blue-700 transition text-sm font-medium uppercase tracking-wider"
+              disabled={loading}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={`w-32 bg-green-600 text-white rounded-lg py-2 hover:bg-green-700 transition text-sm font-medium uppercase tracking-wider flex items-center justify-center ${
+                loading ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              disabled={loading}
+            >
+              {loading ? (
+                <svg
+                  className="animate-spin h-5 w-5 mr-2 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              ) : null}
+              {loading ? "Saving..." : "Save"}
+            </button>
+          </div>
+        </form>
       </div>
+    </div>
   );
 };
 

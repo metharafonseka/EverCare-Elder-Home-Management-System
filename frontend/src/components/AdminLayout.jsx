@@ -44,9 +44,9 @@ const AdminLayout = () => {
         } md:relative md:translate-x-0 transition duration-200 ease-in-out z-20 shadow-lg`}
       >
         {/* EverCare Logo/Name with Medical Icon */}
-        <div className="flex items-center justify-center">
-          <FaStethoscope className="text-green-800 mr-2" />
-          <h1 className="text-2xl font-bold text-center">
+        <div className="flex items-center justify-center ">
+          <FaHome className="text-green-800 text-3xl mr-3" />
+          <h1 className="text-3xl font-bold tracking-tight text-center">
             <span className="text-green-800">E</span>verCare
           </h1>
         </div>
@@ -73,9 +73,9 @@ const AdminLayout = () => {
             </button>
             <div className={`${menuState.residents ? 'block' : 'hidden'} pl-8 space-y-1`}>
               <Link
-                to="/admin/add-resident"
+                to="/admin/addResident"
                 className={`block py-1 px-4 text-sm ${
-                  isActive('/admin/add-resident') ? 'bg-gray-100 text-green-800' : 'hover:bg-gray-50'
+                  isActive('/admin/addResident') ? 'bg-gray-100 text-green-800' : 'hover:bg-gray-50'
                 } rounded`}
               >
                 Add Resident
@@ -133,6 +133,22 @@ const AdminLayout = () => {
               >
                 Manage Assignments
               </Link>
+              <Link
+                to="/admin/assignCaregiverEvent"
+                className={`block py-1 px-4 text-sm ${
+                  isActive('/admin/manage-assignments') ? 'bg-gray-100 text-green-800' : 'hover:bg-gray-50'
+                } rounded`}
+              >
+                Assign Events
+              </Link>
+              <Link
+                to="/admin/ManageEventAssignments"
+                className={`block py-1 px-4 text-sm ${
+                  isActive('/admin/manage-assignments') ? 'bg-gray-100 text-green-800' : 'hover:bg-gray-50'
+                } rounded`}
+              >
+                Manage Event Assignments
+              </Link>
             </div>
           </div>
 
@@ -170,6 +186,7 @@ const AdminLayout = () => {
               >
                 Medications
               </Link>
+
             </div>
           </div>
 
@@ -204,14 +221,7 @@ const AdminLayout = () => {
               <FaBars className={`ml-auto transform ${menuState.events ? 'rotate-90' : ''} transition-transform`} />
             </button>
             <div className={`${menuState.events ? 'block' : 'hidden'} pl-8 space-y-1`}>
-              <Link
-                to="/admin/add-event"
-                className={`block py-1 px-4 text-sm ${
-                  isActive('/admin/add-event') ? 'bg-gray-100 text-green-800' : 'hover:bg-gray-50'
-                } rounded`}
-              >
-                Add Event
-              </Link>
+          
               <Link
                 to="/admin/manage-events"
                 className={`block py-1 px-4 text-sm ${

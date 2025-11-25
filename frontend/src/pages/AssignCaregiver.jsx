@@ -70,33 +70,35 @@ const AssignCaregiver = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-100 via-blue-50 to-indigo-100 p-6 flex items-center justify-center">
-      <div className="max-w-lg w-full mx-auto">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-8 text-center tracking-tight">
-          Assign a Caregiver
+    <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8 flex justify-center items-center">
+      <div className="bg-white rounded-lg shadow-md p-10 w-full max-w-4xl border border-gray-200">
+        <h2 className="text-3xl font-semibold text-gray-800 text-center mb-8 border-b pb-3">
+          ASSIGN CAREGIVER FORM
         </h2>
 
         {error && (
-          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg shadow-md">
+          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded">
             {error}
           </div>
         )}
         {success && (
-          <div className="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-md">
+          <div className="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded">
             {success}
           </div>
         )}
 
-        <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Caregiver Dropdown */}
+        <div className="mb-8">
+          <h3 className="text-xl font-medium text-gray-700 mb-4">ASSIGNMENT INFORMATION</h3>
+          <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Caregiver</label>
+              <label className="block text-base font-medium text-gray-600 mb-2">
+                Caregiver *
+              </label>
               <select
                 value={caregiverId}
                 onChange={(e) => setCaregiverId(e.target.value)}
                 required
-                className="w-full p-3 border border-gray-300 rounded-lg"
+                className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 text-base"
               >
                 <option value="">Select a Caregiver</option>
                 {caregivers.map((caregiver) => (
@@ -107,14 +109,15 @@ const AssignCaregiver = () => {
               </select>
             </div>
 
-            {/* Resident Dropdown (Filtered Residents Only) */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Resident</label>
+              <label className="block text-base font-medium text-gray-600 mb-2">
+                Resident *
+              </label>
               <select
                 value={residentId}
                 onChange={(e) => setResidentId(e.target.value)}
                 required
-                className="w-full p-3 border border-gray-300 rounded-lg"
+                className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 text-base"
               >
                 <option value="">Select a Resident</option>
                 {residents.map((resident) => (
@@ -125,14 +128,15 @@ const AssignCaregiver = () => {
               </select>
             </div>
 
-            {/* Shift */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Shift</label>
+              <label className="block text-base font-medium text-gray-600 mb-2">
+                Shift *
+              </label>
               <select
                 value={shift}
                 onChange={(e) => setShift(e.target.value)}
                 required
-                className="w-full p-3 border border-gray-300 rounded-lg"
+                className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 text-base"
               >
                 <option value="">Select Shift</option>
                 <option value="Morning">Morning</option>
@@ -141,26 +145,40 @@ const AssignCaregiver = () => {
               </select>
             </div>
 
-            {/* Date */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+              <label className="block text-base font-medium text-gray-600 mb-2">
+                Date *
+              </label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
-                className="w-full p-3 border border-gray-300 rounded-lg"
+                className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 text-base"
               />
             </div>
+          </div>
+        </div>
 
-            {/* Submit */}
-            <button
-              type="submit"
-              className="w-full bg-teal-600 text-white py-3 rounded-lg hover:bg-teal-700 transition-all"
-            >
-              Assign Caregiver
-            </button>
-          </form>
+        <div className="flex justify-end space-x-4">
+          <button
+            type="button"
+            onClick={() => {
+              setCaregiverId('');
+              setResidentId('');
+              setShift('');
+              setDate('');
+            }}
+            className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400 text-base"
+          >
+            CANCEL
+          </button>
+          <button
+            onClick={handleSubmit}
+            className="px-6 py-3 bg-green-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 text-base"
+          >
+            ASSIGN CAREGIVER
+          </button>
         </div>
       </div>
     </div>

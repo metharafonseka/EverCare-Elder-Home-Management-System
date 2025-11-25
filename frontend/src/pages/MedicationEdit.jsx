@@ -3,7 +3,19 @@ import { useParams, useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
-const medicationOptions = ["Glipizide", "Metformin", "Amlodipmie", "Lisinopril","Losartan","Montelukast","Aspirin", "Atrovastin","Donepezil","Memantine","Pramipexole"];
+const medicationOptions = [
+  "Glipizide",
+  "Metformin",
+  "Amlodipmie",
+  "Lisinopril",
+  "Losartan",
+  "Montelukast",
+  "Aspirin",
+  "Atrovastin",
+  "Donepezil",
+  "Memantine",
+  "Pramipexole",
+];
 
 const MedicationEdit = () => {
   const { medicationId } = useParams();
@@ -18,11 +30,12 @@ const MedicationEdit = () => {
     administration: "",
     status: "active",
   });
+  const [initialData, setInitialData] = useState(null); // Store initial form data
   const [residents, setResidents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dateError, setDateError] = useState("");
-  const [successMessage, setSuccessMessage] = useState(""); 
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -61,8 +74,7 @@ const MedicationEdit = () => {
           recordedResidentIds.has(resident.residentId)
         );
 
-        setResidents(validResidents);
-        setFormData({
+        const medicationFormData = {
           residentId: medicationData.residentId.toString(),
           medication: medicationData.medication,
           dosage: medicationData.dosage,
@@ -71,7 +83,11 @@ const MedicationEdit = () => {
           time: medicationData.time,
           administration: medicationData.administration,
           status: medicationData.status || "active",
-        });
+        };
+
+        setResidents(validResidents);
+        setFormData(medicationFormData);
+        setInitialData(medicationFormData); // Save initial data
         setLoading(false);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -170,148 +186,159 @@ const MedicationEdit = () => {
       setSuccessMessage("Medication schedule updated successfully!");
       setTimeout(() => {
         navigate("/admin/medications");
-      }, 2000); 
+      }, 2000);
     } catch (error) {
       console.error("Error updating medication:", error);
       alert(`Failed to update medication: ${error.message}`);
     }
   };
 
-  const handleCancel = () => {
-    navigate("/medicationViewAdmin");
+  const resetForm = () => {
+    if (initialData) {
+      setFormData(initialData); 
+      setDateError(""); 
+    }
   };
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p className="text-red-500">Error: {error}</p>;
 
   const isStartDateDisabled = formData.status === "active";
-  console.log("Current status:", formData.status);
-  console.log("Start date disabled:", isStartDateDisabled);
 
   return (
-    <div className="min-h-screen bg-blue-50 flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-200 flex flex-col items-center justify-center p-6">
       {successMessage && (
-        <div className="mb-4 p-3 bg-green-200 text-green-800 rounded-lg text-center w-full max-w-md">
-          {successMessage}
+        <div className="w-full max-w-lg mb-4">
+          <div className="p-4 rounded-lg text-center shadow-lg bg-green-100 text-green-900 border border-green-300">
+            <p className="text-sm font-medium tracking-wide">{successMessage}</p>
+          </div>
         </div>
       )}
-      <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-10 text-center">Update Medication Schedule</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-              Resident ID <span className="text-red-500">*</span>
-            </label>
-            <select
-              name="residentId"
-              value={formData.residentId}
-              onChange={handleChange}
-              required
-              disabled
-              className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
-            >
-              <option value="" disabled>Select a resident</option>
-              {residents.map((resident) => (
-                <option key={resident.residentId} value={resident.residentId}>
-                  ID: {resident.residentId} ({resident.fullName})
+
+      <div className="bg-white p-6 border border-gray-300 w-full max-w-lg shadow-lg">
+        <h2 className="text-lg font-bold mb-8 text-center text-navy-800 uppercase tracking-widest border-b border-gray-400 pb-2">
+          Update Medication Schedule
+        </h2>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-7">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Resident ID <span className="text-red-600">*</span>
+              </label>
+              <select
+                name="residentId"
+                value={formData.residentId}
+                onChange={handleChange}
+                required
+                disabled
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition bg-gray-100"
+              >
+                <option value="" disabled>
+                  Select a resident
                 </option>
-              ))}
-            </select>
-          </div>
+                {residents.map((resident) => (
+                  <option key={resident.residentId} value={resident.residentId}>
+                    ID: {resident.residentId} ({resident.fullName})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-              Medication <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              name="medication"
-              value={formData.medication}
-              list="medicationOptions"
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
-              placeholder="Select or type medication"
-            />
-            <datalist id="medicationOptions">
-              {medicationOptions.map((med) => (
-                <option key={med} value={med} />
-              ))}
-            </datalist>
-          </div>
-
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-              Dosage <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              name="dosage"
-              value={formData.dosage}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
-              placeholder="Enter Dosage"
-            />
-          </div>
-
-          <div className="flex space-x-4">
-            <div className="flex-1">
-              <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-                Starting Date <span className="text-red-500">*</span>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Medication <span className="text-red-600">*</span>
               </label>
-              <DatePicker
-                selected={formData.startDate}
-                onChange={(date) => handleDateChange(date, "startDate")}
-                minDate={new Date()}
+              <input
+                type="text"
+                name="medication"
+                value={formData.medication}
+                list="medicationOptions"
+                onChange={handleChange}
                 required
-                disabled={isStartDateDisabled}
-                className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3 disabled:bg-gray-200"
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                placeholder="Select or type medication"
+              />
+              <datalist id="medicationOptions">
+                {medicationOptions.map((med) => (
+                  <option key={med} value={med} />
+                ))}
+              </datalist>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Dosage <span className="text-red-600">*</span>
+              </label>
+              <input
+                type="text"
+                name="dosage"
+                value={formData.dosage}
+                onChange={handleChange}
+                required
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                placeholder="Enter Dosage"
               />
             </div>
-            <div className="flex-1">
-              <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-                Ending Date <span className="text-red-500">*</span>
+
+            <div className="flex space-x-4">
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Starting Date <span className="text-red-600">*</span>
+                </label>
+                <DatePicker
+                  selected={formData.startDate}
+                  onChange={(date) => handleDateChange(date, "startDate")}
+                  minDate={new Date()}
+                  required
+                  disabled={isStartDateDisabled}
+                  placeholderText="Starting Date"
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition disabled:bg-gray-100"
+                />
+              </div>
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Ending Date <span className="text-red-600">*</span>
+                </label>
+                <DatePicker
+                  selected={formData.endDate}
+                  onChange={(date) => handleDateChange(date, "endDate")}
+                  minDate={formData.status === "active" ? new Date() : formData.startDate}
+                  required
+                  placeholderText="Ending Date"
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
+                />
+              </div>
+            </div>
+
+            {dateError && <div className="text-sm text-red-600">{dateError}</div>}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Administration Time <span className="text-red-600">*</span>
               </label>
-              <DatePicker
-                selected={formData.endDate}
-                onChange={(date) => handleDateChange(date, "endDate")}
-                minDate={formData.status === "active" ? new Date() : formData.startDate}
+              <input
+                type="time"
+                name="time"
+                value={formData.time}
+                onChange={handleChange}
                 required
-                className="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
+                className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 text-sm transition"
               />
             </div>
           </div>
 
-          {dateError && (
-            <div className="text-red-500 text-sm text-left">{dateError}</div>
-          )}
-
-          <div>
-            <label style={{ fontWeight: 'bold' }} className="block text-sm font-medium text-gray-700 text-left">
-              Administration Time <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="time"
-              name="time"
-              value={formData.time}
-              onChange={handleChange}
-              required
-              className="block w-full rounded-lg border-gray-300 bg-gray-50 text-gray-600 shadow-sm focus:outline-none focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50 placeholder-gray-400 py-2 px-3"
-            />
-          </div>
-
-          <div className="flex justify-between space-x-4 w-full">
+          <div className="flex justify-center gap-4 mt-6">
             <button
               type="button"
-              onClick={handleCancel}
-              className="w-1/2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+              onClick={resetForm} 
+              className="w-32 bg-blue-600 text-white rounded-lg py-2 hover:bg-blue-700 transition text-sm font-medium uppercase tracking-wider"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="w-1/2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
+              className="w-32 bg-green-600 text-white rounded-lg py-2 hover:bg-green-700 transition text-sm font-medium uppercase tracking-wider"
             >
               Update
             </button>

@@ -207,12 +207,16 @@ exports.updateMedicationAdministration = async (req, res) => {
     const currentTime = new Date();
     const timeRegex = /^([0-1]?[0-9]|2[0-3]):([0-5][0-9])$/;
     if (!timeRegex.test(medication.time)) {
-      return res.status(400).json({ error: 'Invalid time format in medication record' });
+      return res.status(400).json({ error: 'Invalid time format in medication record (expected HH:MM)' });
     }
 
     const datePart = currentTime.toISOString().split('T')[0];
     const dueTime = new Date(`${datePart}T${medication.time}:00`);
     const fiveMinutesAfter = new Date(dueTime.getTime() + 5 * 60 * 1000);
+
+    console.log(`Current Time: ${currentTime.toISOString()}`);
+    console.log(`Due Time: ${dueTime.toISOString()}`);
+    console.log(`Five Minutes After: ${fiveMinutesAfter.toISOString()}`);
 
     if (currentTime < dueTime) {
       return res.status(403).json({

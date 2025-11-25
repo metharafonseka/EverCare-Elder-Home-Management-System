@@ -15,7 +15,7 @@ exports.createContribution = async (req, res) => {
   try {
     const { fullName, contactNo, email, typeOfContribution, country, address, specialNote } = req.body;
 
-    console.log('Request Body:', req.body); // Log incoming data
+    console.log('Request Body:', req.body); 
 
     if (!fullName || !contactNo || !email || !typeOfContribution || typeOfContribution.length === 0) {
       return res.status(400).json({ message: 'Missing required fields: fullName, contactNo, email, and at least one typeOfContribution are required' });
@@ -32,7 +32,7 @@ exports.createContribution = async (req, res) => {
       fullName,
       contactNo,
       email,
-      typeOfContribution, // Now an array of { type, quantity }
+      typeOfContribution, 
       country,
       address,
       specialNote

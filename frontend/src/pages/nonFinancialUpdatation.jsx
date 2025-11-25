@@ -13,6 +13,8 @@ const ContributionForm = () => {
     quantity: 0,
   });
   const [selectedContributions, setSelectedContributions] = useState([]);
+  const [initialFormData, setInitialFormData] = useState(null); // New state for initial form data
+  const [initialContributions, setInitialContributions] = useState([]); // New state for initial contributions
   const { id } = useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -49,7 +51,7 @@ const ContributionForm = () => {
             }
           }
 
-          setFormData({
+          const initialForm = {
             fullName: data.fullName || '',
             contactNo: data.contactNo || '',
             email: data.email || '',
@@ -57,8 +59,12 @@ const ContributionForm = () => {
             address: data.address || '',
             specialNote: data.specialNote || '',
             quantity: data.quantity || 0,
-          });
+          };
+
+          setFormData(initialForm);
           setSelectedContributions(initialContributions);
+          setInitialFormData(initialForm); // Store initial form data
+          setInitialContributions(initialContributions); // Store initial contributions
           setLoading(false);
         } catch (err) {
           setError('Failed to fetch contribution data.');
@@ -74,7 +80,7 @@ const ContributionForm = () => {
     if (successMessage) {
       const timer = setTimeout(() => {
         setSuccessMessage('');
-        navigate('/adminNonfin');
+        navigate('/admin/non-financial-contributions');
       }, 2000);
       return () => clearTimeout(timer);
     }
@@ -112,6 +118,14 @@ const ContributionForm = () => {
         ...prevData,
         [name]: value,
       }));
+    }
+  };
+
+  const handleCancel = () => {
+    if (initialFormData && initialContributions) {
+      setFormData(initialFormData); // Reset formData to initial values
+      setSelectedContributions(initialContributions); // Reset selectedContributions to initial values
+      setErrors({ contactNo: '' }); // Clear any validation errors
     }
   };
 
@@ -202,10 +216,10 @@ const ContributionForm = () => {
           Edit Non-Financial Contribution
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-アク6">
           <div className="border-b border-gray-200 pb-4">
             <h3 className="text-sm font-semibold text-gray-800 mb-3 uppercase tracking-wide">
-              Your Information
+              Contributor Information
             </h3>
             <div className="space-y-4">
               <div>
@@ -347,7 +361,7 @@ const ContributionForm = () => {
             <button
               type="button"
               className="w-32 bg-blue-600 text-white rounded-md py-2 hover:bg-blue-700 transition text-xs font-medium uppercase tracking-wider"
-              onClick={() => navigate('/adminNonfin')}
+              onClick={handleCancel} // Updated to use handleCancel
             >
               Cancel
             </button>

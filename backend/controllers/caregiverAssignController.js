@@ -2,7 +2,20 @@
 const CaregiverAssignment = require('../models/CaregiverAssignment');
 const Caregiver = require('../models/Caregiver');
 const Resident = require('../models/Resident');
+const nodemailer = require('nodemailer');
+require('dotenv').config();
 
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_PASS,
+  },
+  tls: {
+    rejectUnauthorized: false, // Bypass self-signed certificate check
+  },
+});
 
 // Assign caregiver to a resident
 exports.assignCaregiver = async (req, res) => {
@@ -63,7 +76,29 @@ exports.assignCaregiver = async (req, res) => {
     const savedAssignment = await assignment.save({ writeConcern: { w: 'majority' } });
     console.log('Assignment saved successfully:', savedAssignment);
 
-    res.status(201).json({ message: 'Caregiver assigned successfully', assignment: savedAssignment });
+    // Send email to caregiver
+    const mailOptions = {
+      from: process.env.GMAIL_USER,
+      to: caregiver.email,
+      subject: 'New Caregiver Assignment',
+      html: `
+        <h2>New Assignment Details</h2>
+        <p>Hello ${caregiver.name},</p>
+        <p>You have been assigned to a resident. Here are the details:</p>
+        <ul>
+          <li><strong>Resident:</strong> ${resident.fullName} (ID: ${residentIdNum})</li>
+          <li><strong>Shift:</strong> ${shift}</li>
+          <li><strong>Date:</strong> ${new Date(date).toLocaleDateString()}</li>
+        </ul>
+        <p>Please contact the admin if you have any questions.</p>
+        <p>Best regards,<br>Your Care Team</p>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+    console.log(`Email sent to ${caregiver.email}`);
+
+    res.status(201).json({ message: 'Caregiver assigned successfully and email sent', assignment: savedAssignment });
   } catch (error) {
     console.error('Error in assignCaregiver:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
@@ -96,6 +131,9 @@ exports.getAvailableResidents = async (req, res) => {
     res.status(500).json({ message: 'Error fetching available residents', error: error.message });
   }
 };
+
+
+
 
 // Fetch all caregiver assignments
 exports.getAssignments = async (req, res) => {

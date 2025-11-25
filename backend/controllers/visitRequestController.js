@@ -1,4 +1,4 @@
-const VisitRequest = require('../models/VisitRequest'); // Path to your VisitRequest model
+const VisitRequest = require('../models/VisitRequest');
 const Resident = require('../models/Resident');
 const mongoose = require('mongoose');
 
@@ -11,19 +11,10 @@ const getNextVisitId = async () => {
 // Create a new visit request
 exports.createVisitRequest = async (req, res) => {
   try {
-    // Validate visit date (at least 2 days after today)
-    const today = new Date();
-    const minDate = new Date(today);
-    minDate.setDate(today.getDate() + 2); // Add 2 days to today
-    const visitDate = new Date(req.body.visitDate);
-
-    if (visitDate < minDate) {
-      return res.status(400).json({
-        message: "Visit date must be at least 2 days after today.",
-      });
-    }
+    console.log("Received visit request data:", req.body);
 
     // Check the number of visitors for the selected date
+    const visitDate = new Date(req.body.visitDate);
     const startOfDay = new Date(visitDate);
     startOfDay.setHours(0, 0, 0, 0);
     const endOfDay = new Date(visitDate);
@@ -44,7 +35,7 @@ exports.createVisitRequest = async (req, res) => {
     }
 
     // Check for time slot conflict
-    const visitTime = req.body.visitTime; // e.g., "10:00"
+    const visitTime = req.body.visitTime; // e.g., "16:00"
     const visitStart = parseInt(visitTime.split(":")[0]) * 60 + parseInt(visitTime.split(":")[1]);
     const visitEnd = visitStart + 120; // 2-hour duration
 
@@ -71,8 +62,8 @@ exports.createVisitRequest = async (req, res) => {
     // Add visitId to the request body and remove duration
     const visitRequestData = {
       ...req.body,
-      visitId, 
-      duration: undefined, 
+      visitId,
+      duration: undefined,
     };
 
     const newVisitRequest = new VisitRequest(visitRequestData);
@@ -154,7 +145,7 @@ exports.getVisitRequestsByDate = async (req, res) => {
 exports.updateVisitStatus = async (req, res) => {
   try {
     const { visitId } = req.params; // Get visitId from URL
-    const { status } = req.body; 
+    const { status } = req.body;
 
     if (!["Approved", "Rejected"].includes(status)) {
       return res.status(400).json({ message: "Invalid status value" });

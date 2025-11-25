@@ -11,6 +11,11 @@ function MedicationViewFamily() {
   const [adminFilter, setAdminFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
 
+  const formatDateToLocal = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' });
+  };
+
   useEffect(() => {
     const fetchResidentMedications = async () => {
       try {
@@ -60,30 +65,41 @@ function MedicationViewFamily() {
         }
         const allMedications = await medicationsResponse.json();
 
+        const currentDateTime = new Date();
+        const currentDate = currentDateTime.toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' });
+
         const residentMedications = allMedications
           .filter((med) => med.residentId === resident.residentId)
           .map((item) => {
             const startDateTime = new Date(`${item.startDate.split('T')[0]}T${item.time || '00:00'}:00`);
-            const endDateTime = new Date(`${item.endDate.split('T')[0]}T${item.time || '00:00'}:00`);
-            const currentDateTime = new Date();
+            const endDateTime = new Date(`${item.endDate.split('T')[0]}T${item.time || '23:59'}:59`);
+            const dueTime = new Date(`${currentDate}T${item.time || '00:00'}:00`);
+            const fiveMinutesAfter = new Date(dueTime.getTime() + 5 * 60 * 1000);
 
             let status;
-            if (startDateTime > currentDateTime) {
-              status = 'pending'; // Medication hasn't started yet
-            } else if (endDateTime < currentDateTime) {
-              status = 'completed'; // Medication has ended
+            if (endDateTime < currentDateTime) {
+              status = 'completed';
+            } else if (startDateTime > currentDateTime) {
+              status = 'pending';
             } else {
-              status = (item.status || 'active').toLowerCase(); // Active if ongoing
+              status = 'active';
+            }
+
+            let administration = item.administration || 'upcoming';
+            if (status === 'pending') {
+              administration = 'upcoming';
+            } else if (status === 'active' && administration === 'upcoming' && currentDateTime > fiveMinutesAfter) {
+              administration = 'missed';
             }
 
             return {
               medicationId: item.medicationId || item._id,
               medicationName: item.medication,
               dosage: item.dosage,
-              startingDate: item.startDate.split('T')[0],
-              endingDate: item.endDate.split('T')[0],
+              startingDate: formatDateToLocal(item.startDate),
+              endingDate: formatDateToLocal(item.endDate),
               time: item.time || 'N/A',
-              administration: (item.administration || 'upcoming').toLowerCase(),
+              administration,
               status,
             };
           });
@@ -99,6 +115,8 @@ function MedicationViewFamily() {
     };
 
     fetchResidentMedications();
+    const interval = setInterval(fetchResidentMedications, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -115,40 +133,36 @@ function MedicationViewFamily() {
     setFilteredMedications(filtered);
   }, [adminFilter, statusFilter, medications]);
 
-
   if (loading)
-    return <p className="text-center text-blue-600 font-semibold">Loading your medications...</p>;
+    return <p className="text-center text-green-600 font-semibold">Loading medications...</p>;
   if (error) return <p className="text-center text-red-600 font-semibold">Error: {error}</p>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-blue-200 to-blue-300 p-6">
-      <div className="bg-white p-8 rounded-xl shadow-2xl w-full max-w-5xl mx-auto">
-        <h1 className="text-2xl font-extrabold mb-10 text-center text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-800">
-          Medications for {residentName}
-        </h1>
+    <div className="h-full w-full bg-gray-50 flex flex-col">
+      <div className="flex-1 bg-white rounded-xl shadow-lg p-6 border border-green-100">
+        <div className="mb-6">
+          <h2 className="text-3xl font-bold text-green-800 mt-4">Medication Schedule</h2>
+          <p className="mt-2 text-sm text-green-600">Medications for {residentName}</p>
+        </div>
 
-        <div className="mb-6 flex items-center gap-6">
-          <div className="w-64">
-            <label className="block text-blue-600 font-semibold mb-2 text-left">Filter by Administration</label>
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8 gap-6">
+          <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-2/3">
             <select
               value={adminFilter}
               onChange={(e) => setAdminFilter(e.target.value)}
-              className="w-full p-2 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-left bg-blue-50"
+              className="w-full sm:w-48 p-3 border border-green-600 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-600 transition-all text-sm text-gray-700 bg-white"
             >
-              <option value="all">All</option>
+              <option value="all">All Administrations</option>
               <option value="given">Given</option>
               <option value="missed">Missed</option>
               <option value="upcoming">Upcoming</option>
             </select>
-          </div>
-          <div className="w-64">
-            <label className="block text-blue-600 font-semibold mb-2 text-left">Filter by Status</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full p-2 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-left bg-blue-50"
+              className="w-full sm:w-48 p-3 border border-green-600 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-600 transition-all text-sm text-gray-700 bg-white"
             >
-              <option value="all">All</option>
+              <option value="all">All Statuses</option>
               <option value="active">Active</option>
               <option value="completed">Completed</option>
               <option value="pending">Pending</option>
@@ -156,33 +170,37 @@ function MedicationViewFamily() {
           </div>
         </div>
 
-        {filteredMedications.length === 0 ? (
-          <p className="text-center text-blue-500 text-lg">No medications match the current filters.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-blue-100">
-                  <th className="border border-blue-200 p-3 text-blue-700 font-semibold">Medication ID</th>
-                  <th className="border border-blue-200 p-3 text-blue-700 font-semibold">Medication Name</th>
-                  <th className="border border-blue-200 p-3 text-blue-700 font-semibold">Dosage</th>
-                  <th className="border border-blue-200 p-3 text-blue-700 font-semibold">Starting Date</th>
-                  <th className="border border-blue-200 p-3 text-blue-700 font-semibold">Ending Date</th>
-                  <th className="border border-blue-200 p-3 text-blue-700 font-semibold">Time</th>
-                  <th className="border border-blue-200 p-3 text-blue-700 font-semibold">Administration</th>
-                  <th className="border border-blue-200 p-3 text-blue-700 font-semibold">Status</th>
+        <div className="overflow-y-auto rounded-lg border border-green-100" style={{ maxHeight: '60vh' }}>
+          <table className="w-full text-left">
+            <thead className="sticky top-0 bg-green-600 text-white text-xs uppercase tracking-wider">
+              <tr>
+                <th className="p-4 font-semibold w-[8%]">Medication ID</th>
+                <th className="p-4 font-semibold">Medication Name</th>
+                <th className="p-4 font-semibold">Dosage</th>
+                <th className="p-4 font-semibold">Starting Date</th>
+                <th className="p-4 font-semibold w-[12%]">Ending Date</th>
+                <th className="p-4 font-semibold">Time</th>
+                <th className="p-4 font-semibold">Administration</th>
+                <th className="p-4 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredMedications.length === 0 ? (
+                <tr>
+                  <td colSpan="8" className="p-6 text-center text-gray-500 text-sm">
+                    No Medication Schedules Found
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {filteredMedications.map((item) => (
-                  <tr key={item.medicationId} className="hover:bg-blue-50 text-center">
-                    <td className="border border-blue-200 p-3">{item.medicationId}</td>
-                    <td className="border border-blue-200 p-3">{item.medicationName}</td>
-                    <td className="border border-blue-200 p-3">{item.dosage}</td>
-                    <td className="border border-blue-200 p-3">{item.startingDate}</td>
-                    <td className="border border-blue-200 p-3">{item.endingDate}</td>
-                    <td className="border border-blue-200 p-3">{item.time}</td>
-                    <td className="border border-blue-200 p-3">
+              ) : (
+                filteredMedications.map((item) => (
+                  <tr key={item.medicationId} className="hover:bg-green-50 border-b border-green-100 transition-colors text-sm text-gray-700">
+                    <td className="p-4 border border-green-200">{item.medicationId}</td>
+                    <td className="p-4 border border-green-200">{item.medicationName}</td>
+                    <td className="p-4 border border-green-200">{item.dosage}</td>
+                    <td className="p-4 border border-green-200">{item.startingDate}</td>
+                    <td className="p-4 border border-green-200">{item.endingDate}</td>
+                    <td className="p-4 border border-green-200">{item.time}</td>
+                    <td className="p-4 border border-green-200 text-center">
                       <span
                         className={`px-2 py-1 rounded ${
                           item.administration === 'given'
@@ -197,7 +215,7 @@ function MedicationViewFamily() {
                         {item.administration}
                       </span>
                     </td>
-                    <td className="border border-blue-200 p-3">
+                    <td className="p-4 border border-green-200 text-center">
                       <span
                         className={`px-2 py-1 rounded ${
                           item.status === 'completed'
@@ -213,11 +231,11 @@ function MedicationViewFamily() {
                       </span>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
