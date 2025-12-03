@@ -316,5 +316,3 @@ EverCare was built with a mission to improve the quality of care and management 
 Whether you're managing a small care home or a large facility, EverCare adapts to your needs and helps you focus on what matters most - caring for people.
 
 **Thank you for using EverCare! Together, we can make elder care better.** ❤️
-
-*For issues, questions, or suggestions, please open an issue on GitHub or contact the maintainers.*
